@@ -2666,6 +2666,24 @@
             },
 
             methods: {
+                // UTF-8 safe Base64 (btoa/atob crash on curly quotes, em dashes, non-Latin titles)
+                toB64(str) {
+                    const bytes = new TextEncoder().encode(str);
+                    let bin = '';
+                    for (let i = 0; i < bytes.length; i += 0x8000) {
+                        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+                    }
+                    return btoa(bin);
+                },
+                fromB64(b64) {
+                    const bin = atob(b64.replace(/\s/g, ''));
+                    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+                    try {
+                        return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+                    } catch (e) {
+                        return bin; // older files saved by the old Latin-1 code
+                    }
+                },
                 async loadGenreMappings() {
                     if (!this.tmdbApiKey) return;
 
@@ -3027,7 +3045,7 @@
                         if (response.ok) {
                             const data = await response.json();
                             this.tagCategoryShas[category] = data.sha;
-                            const content = atob(data.content);
+                            const content = this.fromB64(data.content);
                             this.tagCategories[category] = JSON.parse(content);
                         } else if (response.status === 404) {
                             this.tagCategories[category] = [];
@@ -3041,7 +3059,7 @@
                     if (!this.githubToken) return;
 
                     try {
-                        const content = btoa(JSON.stringify(this.tagCategories[category], null, 2));
+                        const content = this.toB64(JSON.stringify(this.tagCategories[category], null, 2));
                         const url = `https://api.github.com/repos/${this.githubOwner}/${this.githubRepo}/contents/tags/${category}.json`;
 
                         const body = {
@@ -3103,7 +3121,7 @@
                         if (response.ok) {
                             const data = await response.json();
                             this.directorsSha = data.sha;
-                            const content = atob(data.content);
+                            const content = this.fromB64(data.content);
                             this.predefinedDirectors = JSON.parse(content);
                         } else if (response.status === 404) {
                             this.predefinedDirectors = [];
@@ -3117,7 +3135,7 @@
                     if (!this.githubToken) return;
 
                     try {
-                        const content = btoa(JSON.stringify(this.predefinedDirectors, null, 2));
+                        const content = this.toB64(JSON.stringify(this.predefinedDirectors, null, 2));
                         const url = `https://api.github.com/repos/${this.githubOwner}/${this.githubRepo}/contents/${this.githubDirectorsFile}`;
 
                         const body = {
@@ -3426,7 +3444,7 @@
                         if (response.ok) {
                             const data = await response.json();
                             this.fileSha = data.sha;
-                            const content = atob(data.content);
+                            const content = this.fromB64(data.content);
                             this.films = JSON.parse(content);
 
                             this.films.forEach(f => {
@@ -3457,53 +3475,70 @@
                         this.loading = false;
                     }
                 },
-                async saveToGitHub() {
+                async saveToGitHub(isRetry = false) {
                     if (!this.githubToken) {
                         this.showSyncStatus('No token configured', 'error');
-                        return;
+                        return false;
                     }
-
+                    const url = `https://api.github.com/repos/${this.githubOwner}/${this.githubRepo}/contents/${this.githubFile}`;
+                    const headers = {
+                        'Authorization': `token ${this.githubToken}`,
+                        'Accept': 'application/vnd.github.v3+json',
+                        'Content-Type': 'application/json'
+                    };
                     try {
                         this.showSyncStatus('Syncing to GitHub...', '');
-                        // console.log(this.films);
-                        const content = btoa(JSON.stringify(this.films, null, 2));
-                        const url = `https://api.github.com/repos/${this.githubOwner}/${this.githubRepo}/contents/${this.githubFile}`;
-
                         const body = {
                             message: `Update films: ${new Date().toLocaleString()}`,
-                            content: content,
-                            sha: this.fileSha
+                            content: this.toB64(JSON.stringify(this.films, null, 2))
                         };
+                        if (this.fileSha) body.sha = this.fileSha;
 
-                        const response = await fetch(url, {
-                            method: 'PUT',
-                            headers: {
-                                'Authorization': `token ${this.githubToken}`,
-                                'Accept': 'application/vnd.github.v3+json',
-                                'Content-Type': 'application/json'
-                            },
-                            body: JSON.stringify(body)
-                        });
+                        const response = await fetch(url, { method: 'PUT', headers, body: JSON.stringify(body) });
 
                         if (response.ok) {
                             const data = await response.json();
                             this.fileSha = data.content.sha;
                             this.lastTinkered = new Date().toLocaleString();
                             this.showSyncStatus('✓ Synced to GitHub', 'success');
-                        } else {
-                            throw new Error(`GitHub API error: ${response.status}`);
+                            return true;
                         }
+
+                        // Stale file version (edited elsewhere): grab the current sha and try once more
+                        if ((response.status === 409 || response.status === 422) && !isRetry) {
+                            const latest = await fetch(url, { headers });
+                            if (latest.ok) {
+                                this.fileSha = (await latest.json()).sha;
+                                return await this.saveToGitHub(true);
+                            }
+                        }
+
+                        let detail = '';
+                        try { detail = (await response.json()).message || ''; } catch (e) {}
+                        const hints = {
+                            401: 'Your GitHub token is invalid or has EXPIRED. Make a new one and paste it in Settings.',
+                            403: 'Your token can read but not write. It needs Contents: Read and write on family-groovy-night-data.',
+                            404: 'Token can\'t see the family-groovy-night-data repo (wrong repo access on the token).',
+                            409: 'File changed elsewhere. Reload the page and try again.',
+                            422: 'File version mismatch. Reload the page and try again.'
+                        };
+                        throw new Error(`GitHub ${response.status}: ${hints[response.status] || detail}`);
                     } catch (error) {
                         console.error('Error saving to GitHub:', error);
-                        this.showSyncStatus('Failed to sync to GitHub', 'error');
+                        this.showSyncStatus('✗ NOT saved — ' + error.message, 'error');
+                        alert('NOT saved to GitHub.\n\n' + error.message);
+                        return false;
                     }
                 },
                 showSyncStatus(message, type) {
                     this.syncStatus = message;
                     this.syncStatusClass = type;
-                    setTimeout(() => {
-                        this.syncStatus = '';
-                    }, 3000);
+                    clearTimeout(this._syncTimer);
+                    if (type !== 'error') {
+                        this._syncTimer = setTimeout(() => {
+                            this.syncStatus = '';
+                        }, 3000);
+                    }
                 },
                 toggleTag(tag) {
                     const index = this.selectedTags.indexOf(tag);
@@ -3784,8 +3819,8 @@
                         this.films.push(newFilm);
                     }
 
-                    await this.saveToGitHub();
-                    this.closeFilmModal();
+                    const saved = await this.saveToGitHub();
+                    if (saved) this.closeFilmModal();
                 },
                 async deleteFilm(line) {
                     if (confirm('Delete this title?')) {
