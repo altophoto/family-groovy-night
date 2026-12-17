@@ -1573,7 +1573,7 @@
                 ⚙️
             </button>
             <!-- Auto-fill button -->
-            <button type="button" class="autofill-btn" @click="openSearchModal">
+            <button type="button" class="autofill-btn" @click="startAddFromSearch">
                 🟢
             </button>
         </div>
@@ -2400,6 +2400,7 @@
                     sortKey: 'line',
                     sortDirection: 'desc',
                     showFilmModal: false,
+                    addAfterSearch: false,
                     editingFilm: null,
                     filmForm: {
                         type: 'movie',
@@ -3991,6 +3992,14 @@
                     };
                     reader.readAsText(file);
                 },
+                // 🟢 button: start a NEW title, search TMDb, then show the pre-filled form to save
+                startAddFromSearch() {
+                    this.openAddModal();          // resets the form for a new title
+                    if (!this.tmdbApiKey) return; // no TMDb key: just show the blank form
+                    this.showFilmModal = false;
+                    this.addAfterSearch = true;
+                    this.openSearchModal();
+                },
                 openSearchModal() {
                     this.showSearchModal = true;
                     this.tmdbSearchQuery = '';
@@ -3998,6 +4007,7 @@
                 },
                 closeSearchModal() {
                     this.showSearchModal = false;
+                    this.addAfterSearch = false;
                     this.searchResults = [];
                 },
                 async searchTMDb() {
@@ -4048,7 +4058,9 @@
                             this.filmForm.link = `https://www.imdb.com/title/${details.external_ids.imdb_id}/`;
                         }
 
+                        const openForm = this.addAfterSearch;
                         this.closeSearchModal();
+                        if (openForm) this.showFilmModal = true;
                         this.showSyncStatus('Auto-filled from TMDb!', 'success');
                     } catch (error) {
                         console.error('Error fetching details:', error);
