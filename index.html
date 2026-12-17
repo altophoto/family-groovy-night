@@ -905,6 +905,51 @@
             text-decoration: underline;
         }
 
+        .expand-btn {
+            background: none;
+            border: none;
+            color: inherit;
+            font-size: 1.1em;
+            padding: 2px 8px;
+            cursor: pointer;
+            box-shadow: none;
+        }
+        .longtext-cell {
+            max-width: 260px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .details-row td {
+            background: rgba(0, 0, 0, 0.35);
+            cursor: default;
+        }
+        .details-panel {
+            position: sticky;   /* stays in view when the table is scrolled sideways on a phone */
+            left: 0;
+            max-width: min(100%, calc(100vw - 80px));
+            box-sizing: border-box;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 12px 20px;
+            padding: 8px 4px;
+            text-align: left;
+            white-space: normal;
+        }
+        .details-item.wide {
+            grid-column: 1 / -1;
+        }
+        .details-label {
+            font-size: 0.75em;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            opacity: 0.7;
+            margin-bottom: 2px;
+        }
+        .details-value {
+            white-space: pre-wrap;
+            line-height: 1.45;
+        }
         .tags-cell {
             display: flex;
             gap: 5px;
@@ -1613,126 +1658,68 @@
                 <table>
                     <thead>
                         <tr>
-                            <th v-if="visibleColumns.line" @click="sortBy('line')" :class="sortClass('line')">#</th>
-                            <th v-if="visibleColumns.type" @click="sortBy('type')" :class="sortClass('type')">Type</th>
-                            <th v-if="visibleColumns.film" @click="sortBy('film')" :class="sortClass('film')">Title</th>
-                            <th v-if="visibleColumns.year" @click="sortBy('year')" :class="sortClass('year')">Year</th>
-                            <th v-if="visibleColumns.director" @click="sortBy('director')"
-                                :class="sortClass('director')">Director</th>
-                            <th v-if="visibleColumns.duration" @click="sortBy('duration')"
-                                :class="sortClass('duration')">Duration</th>
-                            <th v-if="visibleColumns.streaming" class="no-sort center-text">📺</th>
-                            <th v-if="visibleColumns.platformLink_0m3u8" class="no-sort center-text">📺0m</th>
-                            <th v-if="visibleColumns.platformLink_0480p" class="no-sort center-text">📺04</th>
-                            <th v-if="visibleColumns.platformLink_0720p" class="no-sort center-text">📺07</th>
-                            <th v-if="visibleColumns.platformLink_1080p" class="no-sort center-text">📺10</th>
-                            <th v-if="visibleColumns.platformLink_GoogleDrive" class="no-sort center-text">📺G</th>
-                            <th v-if="visibleColumns.platformLink_iTunes" class="no-sort center-text">📺i</th>
-                            <th v-if="visibleColumns.platformLink_AmazonPrime" class="no-sort center-text">📺A</th>
-                            <th v-if="visibleColumns.podcast" class="no-sort center-text">🎧</th>
-                            <th v-if="visibleColumns.dateAdded" @click="sortBy('dateAdded')"
-                                :class="sortClass('dateAdded')">Added</th>
-                            <th v-if="visibleColumns.tags" class="no-sort">Tags</th>
-                            <th v-if="visibleColumns.startTime" @click="sortBy('startTime')"
-                                :class="sortClass('startTime')">Start Time</th>
-                            <th v-if="visibleColumns.actions" class="no-sort">Actions</th>
+                            <th v-for="col in visibleColumnList" :key="col.key"
+                                @click="col.sort && sortBy(col.key)"
+                                :class="[col.sort ? sortClass(col.key) : 'no-sort', col.kind === 'icon' || col.kind === 'expand' ? 'center-text' : '']">
+                                {{ col.header !== undefined ? col.header : col.label }}</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="film in filteredFilms" :key="film.line" :class="{ 'new-entry': isNewEntry(film) }"
+                        <template v-for="film in filteredFilms" :key="film.line">
+                        <tr :class="{ 'new-entry': isNewEntry(film) }"
                             :data-poster-status="getPosterStatus(film)" @click="cyclePosterTag(film)">
-                            <td v-if="visibleColumns.line">{{ film.line }}</td>
-                            <td v-if="visibleColumns.type">{{ getTypeLabel(film.type) }}</td>
-                            <td v-if="visibleColumns.film">
-                                <a v-if="film.link" :href="film.link" target="_blank" @click.stop>{{
-                                    getDisplayTitle(film) }}</a>
-                                <span v-else>{{ getDisplayTitle(film) }}</span>
-                                <span v-if="film.type === 'tv'" class="type-badge">TV</span>
+                            <td v-for="col in visibleColumnList" :key="col.key"
+                                :class="{ 'center-text': col.kind === 'icon' || col.kind === 'expand', 'start-time': col.kind === 'startTime', 'longtext-cell': col.kind === 'longtext' }">
+                                <template v-if="col.kind === 'expand'">
+                                    <button class="expand-btn" @click.stop="toggleExpanded(film)"
+                                        :title="isExpanded(film) ? 'Hide details' : 'Show details'">{{ isExpanded(film) ? '▾' : '▸' }}</button>
+                                </template>
+                                <template v-else-if="col.kind === 'type'">{{ getTypeLabel(film.type) }}</template>
+                                <template v-else-if="col.kind === 'title'">
+                                    <a v-if="film.link" :href="film.link" target="_blank" @click.stop>{{ getDisplayTitle(film) }}</a>
+                                    <span v-else>{{ getDisplayTitle(film) }}</span>
+                                    <span v-if="film.type === 'tv'" class="type-badge">TV</span>
+                                </template>
+                                <template v-else-if="col.kind === 'icon'">
+                                    <a v-if="film[col.field || col.key]" :href="film[col.field || col.key]" target="_blank"
+                                        :class="col.icon === '🎧' ? 'podcast-icon' : 'stream-icon'" @click.stop>{{ col.icon }}</a>
+                                    <span v-else :class="[col.icon === '🎧' ? 'podcast-icon' : 'stream-icon', 'inactive']">{{ col.icon }}</span>
+                                </template>
+                                <template v-else-if="col.kind === 'tags'">
+                                    <div class="tags-cell">
+                                        <span class="tag-badge" :class="{ 'special-tag': isSpecialTag(tag) }"
+                                            v-for="tag in film.tags" :key="tag">{{ formatTag(tag) }}</span>
+                                    </div>
+                                </template>
+                                <template v-else-if="col.kind === 'startTime'">{{ calculateStartTime(film.duration) }}</template>
+                                <template v-else-if="col.kind === 'actions'">
+                                    <div class="action-buttons" @click.stop>
+                                        <button class="edit-btn" @click="openEditModal(film)">Edit</button>
+                                        <button class="delete-btn" @click="deleteFilm(film.line)">Delete</button>
+                                    </div>
+                                </template>
+                                <template v-else>{{ formatCell(film, col) }}</template>
                             </td>
-                            <td v-if="visibleColumns.year">{{ film.year || '-' }}</td>
-                            <td v-if="visibleColumns.director">{{ film.director || '-' }}</td>
-                            <td v-if="visibleColumns.duration">{{ film.duration }} min</td>
-                            <td v-if="visibleColumns.streaming" class="center-text">
-                                <a v-if="film.platformLink" :href="film.platformLink" target="_blank"
-                                    class="stream-icon" title="Watch online" @click.stop>
-                                    📺
-                                </a>
-                                <span v-else class="stream-icon inactive">📺</span>
-                            </td>
-                             <td v-if="visibleColumns.platformLink_0m3u8" class="center-text">
-                                <a v-if="film.platformLink_0m3u8" :href="film.platformLink_0m3u8" target="_blank"
-                                    class="stream-icon" title="Watch online" @click.stop>
-                                    📺
-                                </a>
-                                <span v-else class="stream-icon inactive">📺</span>
-                            </td>
-                            <td v-if="visibleColumns.platformLink_0480p" class="center-text">
-                                <a v-if="film.platformLink_0480p" :href="film.platformLink_0480p" target="_blank"
-                                    class="stream-icon" title="Watch online" @click.stop>
-                                    📺
-                                </a>
-                                <span v-else class="stream-icon inactive">📺</span>
-                            </td>
-                            <td v-if="visibleColumns.platformLink_0720p" class="center-text">
-                                <a v-if="film.platformLink_0720p" :href="film.platformLink_0720p" target="_blank"
-                                    class="stream-icon" title="Watch online" @click.stop>
-                                    📺
-                                </a>
-                                <span v-else class="stream-icon inactive">📺</span>
-                            </td>
-                            <td v-if="visibleColumns.platformLink_1080p" class="center-text">
-                                <a v-if="film.platformLink_1080p" :href="film.platformLink_1080p" target="_blank"
-                                    class="stream-icon" title="Watch online" @click.stop>
-                                    📺
-                                </a>
-                                <span v-else class="stream-icon inactive">📺</span>
-                            </td>
-                            <td v-if="visibleColumns.platformLink_GoogleDrive" class="center-text">
-                                <a v-if="film.platformLink_GoogleDrive" :href="film.platformLink_GoogleDrive" target="_blank"
-                                    class="stream-icon" title="Watch online" @click.stop>
-                                    📺
-                                </a>
-                                <span v-else class="stream-icon inactive">📺</span>
-                            </td>
-                            <td v-if="visibleColumns.platformLink_iTunes" class="center-text">
-                                <a v-if="film.platformLink_iTunes" :href="film.platformLink_iTunes" target="_blank"
-                                    class="stream-icon" title="Watch online" @click.stop>
-                                    📺
-                                </a>
-                                <span v-else class="stream-icon inactive">📺</span>
-                            </td>
-                            <td v-if="visibleColumns.platformLink_AmazonPrime" class="center-text">
-                                <a v-if="film.platformLink_AmazonPrime" :href="film.platformLink_AmazonPrime" target="_blank"
-                                    class="stream-icon" title="Watch online" @click.stop>
-                                    📺
-                                </a>
-                                <span v-else class="stream-icon inactive">📺</span>
-                            </td>
-                            <td v-if="visibleColumns.podcast" class="center-text">
-                                <a v-if="film.podcastLink" :href="film.podcastLink" target="_blank" class="podcast-icon"
-                                    title="Listen to podcast" @click.stop>
-                                    🎧
-                                </a>
-                                <span v-else class="podcast-icon inactive">🎧</span>
-                            </td-->
-                            <td v-if="visibleColumns.dateAdded">{{ formatDate(film.dateAdded) }}</td>
-                            <td v-if="visibleColumns.tags">
-                                <div class="tags-cell">
-                                    <span class="tag-badge" :class="{ 'special-tag': isSpecialTag(tag) }"
-                                        v-for="tag in film.tags" :key="tag">
-                                        {{ formatTag(tag) }}
-                                    </span>
-                                </div>
-                            </td>
-                            <td v-if="visibleColumns.startTime" class="start-time">{{ calculateStartTime(film.duration)
-                                }}</td>
-                            <td v-if="visibleColumns.actions">
-                                <div class="action-buttons" @click.stop>
-                                    <button class="edit-btn" @click="openEditModal(film)">Edit</button>
-                                    <button class="delete-btn" @click="deleteFilm(film.line)">Delete</button>
+                        </tr>
+                        <tr v-if="isExpanded(film)" class="details-row" @click.stop>
+                            <td :colspan="visibleColumnList.length">
+                                <div class="details-panel">
+                                    <div v-for="col in detailFormColumns" :key="col.key"
+                                        v-show="hasValue(film[col.key])" class="details-item"
+                                        :class="{ wide: col.kind === 'longtext' || col.key === 'tagline' }">
+                                        <div class="details-label">{{ col.label }}</div>
+                                        <div class="details-value">{{ formatCell(film, col, true) }}</div>
+                                    </div>
+                                    <div v-if="!detailFormColumns.some(c => hasValue(film[c.key]))" class="details-item wide">
+                                        <div class="details-value">Nothing here yet. Tap Edit to add your thoughts, rating and review.</div>
+                                    </div>
+                                    <div class="details-item wide">
+                                        <button class="edit-btn" @click="openEditModal(film)">Edit</button>
+                                    </div>
                                 </div>
                             </td>
                         </tr>
+                        </template>
                     </tbody>
                 </table>
             </div>
@@ -2027,6 +2014,15 @@
                 </div>
             </div>
             <div v-if="githubToken && tmdbApiKey" class="settings-section">
+                <h2>Fill Missing Info from TMDb</h2>
+                <p>Fill in blank Tagline, Description, Country, Language and Budget for films already in your log.
+                    Your rating, thoughts and review are never touched.</p>
+                <button @click="backfillDetailsFromTMDb" :disabled="backfillRunning" style="background: #4CAF50;">
+                    {{ backfillRunning ? 'Working…' : '🎞️ Fill Missing Info' }}
+                </button>
+            </div>
+
+            <div v-if="githubToken && tmdbApiKey" class="settings-section">
                 <h2>Batch Genre Update</h2>
                 <p>Retroactively add genre tags to all existing films by querying TMDb.</p>
 
@@ -2161,6 +2157,16 @@
                                     placeholder="e.g., Woe Is the Loneliest Number" tabindex="5" />
                             </div>
                         </div>
+                    </div>
+
+                    <!-- Fields generated from the COLUMN LIST (anything with `edit:`) -->
+                    <div class="form-group" v-for="col in detailFormColumns" :key="col.key">
+                        <label>{{ col.label }}<span v-if="col.edit === 'rating'"> (1–10)</span></label>
+                        <textarea v-if="col.edit === 'textarea'" v-model="filmForm[col.key]" rows="4"></textarea>
+                        <input v-else-if="col.edit === 'rating'" type="number" v-model.number="filmForm[col.key]"
+                            min="1" max="10" step="0.1" placeholder="e.g. 7.5" />
+                        <input v-else-if="col.edit === 'number'" type="number" v-model.number="filmForm[col.key]" min="0" />
+                        <input v-else type="text" v-model="filmForm[col.key]" />
                     </div>
 
                     <div class="form-group">
@@ -2325,6 +2331,67 @@
 <script>
         const { createApp } = Vue;
 
+        /* =====================================================================
+           COLUMN LIST  —  the one place to add, hide, rename or reorder columns.
+           See README.md ("Changing the columns") for a walkthrough.
+
+           key      name of the column (and of the field in films.json, unless `field` is set)
+           label    name shown in Settings > Column Visibility and in the add/edit form
+           header   short text for the table header (defaults to label)
+           kind     how the cell is drawn: text | longtext | number | minutes | money |
+                    rating | date | icon | type | title | tags | startTime | actions | expand
+           show     visible by default (true/false). Your own choices in Settings win.
+           sort     true = click the header to sort
+           edit     adds a field to the add/edit form: 'text' | 'textarea' | 'number' | 'rating'
+           tmdb     function that pulls the value from TMDb details (used by 🟢 quick add,
+                    the form's auto-fill button and "Fill Missing Info from TMDb")
+           ===================================================================== */
+        const SHORT_COUNTRY = { 'United States of America': 'USA', 'United Kingdom': 'UK' };
+        const languageName = code => {
+            if (!code || code === 'xx') return '';
+            try { return new Intl.DisplayNames(['en'], { type: 'language' }).of(code); } catch (e) { return code; }
+        };
+
+        const COLUMNS = [
+            { key: 'expand', label: 'Details ▸', header: '', kind: 'expand', show: true },
+            { key: 'line', label: '#', kind: 'number', show: true, sort: true },
+            { key: 'type', label: 'Type', kind: 'type', show: true, sort: true },
+            { key: 'film', label: 'Title', kind: 'title', show: true, sort: true },
+            { key: 'year', label: 'Year', kind: 'number', show: true, sort: true },
+            { key: 'director', label: 'Director', kind: 'text', show: false, sort: true },
+            { key: 'duration', label: 'Duration', kind: 'minutes', show: true, sort: true },
+            { key: 'rating', label: 'My Rating', header: 'Rating', kind: 'rating', show: true, sort: true, edit: 'rating' },
+            { key: 'country', label: 'Country', kind: 'text', show: false, sort: true, edit: 'text',
+              tmdb: d => (d.production_countries || []).slice(0, 3).map(c => SHORT_COUNTRY[c.name] || c.name).join(', ')
+                         || (d.origin_country || []).join(', ') },
+            { key: 'language', label: 'Language', kind: 'text', show: false, sort: true, edit: 'text',
+              tmdb: d => languageName(d.original_language) },
+            { key: 'budget', label: 'Budget', kind: 'money', show: false, sort: true, edit: 'number',
+              tmdb: d => (d.budget > 0 ? d.budget : null) },
+            { key: 'tagline', label: 'Tagline', kind: 'text', show: false, edit: 'text', tmdb: d => d.tagline },
+            { key: 'description', label: 'Description', kind: 'longtext', show: false, edit: 'textarea', tmdb: d => d.overview },
+            { key: 'initialThoughts', label: 'Initial Thoughts', header: 'Thoughts', kind: 'longtext', show: false, edit: 'textarea' },
+            { key: 'review', label: 'My Review', header: 'Review', kind: 'longtext', show: false, edit: 'textarea' },
+            { key: 'tmdbId', label: 'TMDb ID', kind: 'number', show: false, tmdb: d => d.id },
+            { key: 'streaming', label: 'Streaming', header: '📺', kind: 'icon', field: 'platformLink', icon: '📺', show: false },
+            { key: 'platformLink_0m3u8', label: '0m3u8', header: '📺0m', kind: 'icon', icon: '📺', show: false },
+            { key: 'platformLink_0480p', label: '0480p', header: '📺04', kind: 'icon', icon: '📺', show: false },
+            { key: 'platformLink_0720p', label: '0720p', header: '📺07', kind: 'icon', icon: '📺', show: false },
+            { key: 'platformLink_1080p', label: '1080p', header: '📺10', kind: 'icon', icon: '📺', show: false },
+            { key: 'platformLink_GoogleDrive', label: 'GoogleDrive', header: '📺G', kind: 'icon', icon: '📺', show: false },
+            { key: 'platformLink_iTunes', label: 'iTunes', header: '📺i', kind: 'icon', icon: '📺', show: false },
+            { key: 'platformLink_AmazonPrime', label: 'AmazonPrime', header: '📺A', kind: 'icon', icon: '📺', show: false },
+            { key: 'podcast', label: 'Podcast', header: '🎧', kind: 'icon', field: 'podcastLink', icon: '🎧', show: false },
+            { key: 'dateAdded', label: 'Date Added', header: 'Added', kind: 'date', show: true, sort: true },
+            { key: 'tags', label: 'Tags', kind: 'tags', show: false },
+            { key: 'startTime', label: 'Start Time', kind: 'startTime', show: true, sort: true },
+            { key: 'actions', label: 'Actions', kind: 'actions', show: true }
+        ];
+        const NUMERIC_KINDS = ['number', 'minutes', 'money', 'rating'];
+        // Fields stored in films.json by the generic code (form fields + TMDb-only fields like tmdbId)
+        const DETAIL_COLUMNS = COLUMNS.filter(c => c.edit || c.tmdb);
+        const defaultVisibility = () => Object.fromEntries(COLUMNS.map(c => [c.key, !!c.show]));
+
         createApp({
             data() {
                 return {
@@ -2370,27 +2437,10 @@
                     rotationInterval: 30,
                     filterSoldOutPosters: true,
 
-                    visibleColumns: {
-                        line: true,
-                        type: true,
-                        film: true,
-                        year: true,
-                        director: false,
-                        duration: true,
-                        streaming: false,
-                        platformLink_0m3u8: false,
-                        platformLink_0480p: false,
-                        platformLink_0720p: false,
-                        platformLink_1080p: false,
-                        platformLink_GoogleDrive: false,
-                        platformLink_iTunes: false,
-                        platformLink_AmazonPrime: false,
-                        podcast: false,
-                        dateAdded: true,
-                        tags: false,
-                        startTime: true,
-                        actions: true
-                    },
+                    visibleColumns: defaultVisibility(),
+                    columns: COLUMNS,
+                    expandedLines: [],
+                    backfillRunning: false,
 
                     currentView: 'log',
                     films: [],
@@ -2508,6 +2558,14 @@
 
                     return candidates;
                 },
+                visibleColumnList() {
+                    return COLUMNS.filter(c => this.visibleColumns[c.key]);
+                },
+                detailFormColumns() {
+                    // Your own fields (no TMDb source) first, then the TMDb-filled ones
+                    const cols = COLUMNS.filter(c => c.edit);
+                    return [...cols.filter(c => !c.tmdb), ...cols.filter(c => c.tmdb)];
+                },
                 filteredFilms() {
                     let filtered = this.films;
 
@@ -2527,7 +2585,8 @@
                             (f.year && String(f.year).includes(query)) ||
                             (f.director && f.director.toLowerCase().includes(query)) ||
                             (f.type && f.type.toLowerCase().includes(query)) ||
-                            (f.tags && f.tags.some(t => t.toLowerCase().includes(query)))
+                            (f.tags && f.tags.some(t => t.toLowerCase().includes(query))) ||
+                            DETAIL_COLUMNS.some(c => typeof f[c.key] === 'string' && f[c.key].toLowerCase().includes(query))
                         );
                     }
 
@@ -2541,9 +2600,18 @@
                         } else if (this.sortKey === 'startTime') {
                             aVal = this.getStartTimeInMinutes(a.duration);
                             bVal = this.getStartTimeInMinutes(b.duration);
-                        } else if (this.sortKey === 'line' || this.sortKey === 'duration' || this.sortKey === 'year') {
-                            aVal = parseInt(aVal) || 0;
-                            bVal = parseInt(bVal) || 0;
+                        } else {
+                            const col = COLUMNS.find(c => c.key === this.sortKey);
+                            // Blank values always go to the bottom, whichever direction you sort
+                            const aBlank = !this.hasValue(aVal), bBlank = !this.hasValue(bVal);
+                            if (aBlank !== bBlank) return aBlank ? 1 : -1;
+                            if (col && NUMERIC_KINDS.includes(col.kind)) {
+                                aVal = parseFloat(aVal) || 0;
+                                bVal = parseFloat(bVal) || 0;
+                            } else {
+                                aVal = (aVal == null ? '' : String(aVal)).toLowerCase();
+                                bVal = (bVal == null ? '' : String(bVal)).toLowerCase();
+                            }
                         }
 
                         if (aVal < bVal) return this.sortDirection === 'asc' ? -1 : 1;
@@ -2667,6 +2735,126 @@
             },
 
             methods: {
+                // ---------- column helpers (driven by COLUMNS) ----------
+                hasValue(v) {
+                    return v !== undefined && v !== null && v !== '';
+                },
+                formatCell(film, col, long = false) {
+                    const v = film[col.field || col.key];
+                    if (!this.hasValue(v)) return '-';
+                    switch (col.kind) {
+                        case 'minutes': return `${v} min`;
+                        case 'date': return this.formatDate(v);
+                        case 'rating': return `${v}/10`;
+                        case 'money': return long
+                            ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(v)
+                            : new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1 }).format(v);
+                        default: return v;
+                    }
+                },
+                detailFormValues(film) {
+                    const out = {};
+                    for (const c of DETAIL_COLUMNS) {
+                        const v = film ? film[c.key] : undefined;
+                        out[c.key] = this.hasValue(v) ? v : (c.edit === 'number' || c.edit === 'rating' || !c.edit ? null : '');
+                    }
+                    return out;
+                },
+                detailValuesFromForm() {
+                    // Empty values become undefined so they are left out of films.json
+                    const out = {};
+                    for (const c of DETAIL_COLUMNS) {
+                        let v = this.filmForm[c.key];
+                        if (typeof v === 'string') v = v.trim();
+                        if (!this.hasValue(v)) { out[c.key] = undefined; continue; }
+                        if (NUMERIC_KINDS.includes(c.kind)) {
+                            v = Number(v);
+                            if (Number.isNaN(v)) { out[c.key] = undefined; continue; }
+                        }
+                        out[c.key] = v;
+                    }
+                    return out;
+                },
+                // Copy TMDb values into a film/form. overwrite=false only fills blanks.
+                applyTmdbDetails(target, details, overwrite) {
+                    let filled = 0;
+                    for (const c of COLUMNS) {
+                        if (!c.tmdb) continue;
+                        let v;
+                        try { v = c.tmdb(details); } catch (e) { v = null; }
+                        if (!this.hasValue(v)) continue;
+                        if (overwrite || !this.hasValue(target[c.key])) {
+                            if (target[c.key] !== v) filled++;
+                            target[c.key] = v;
+                        }
+                    }
+                    return filled;
+                },
+                isExpanded(film) {
+                    return this.expandedLines.includes(film.line);
+                },
+                toggleExpanded(film) {
+                    const i = this.expandedLines.indexOf(film.line);
+                    if (i > -1) this.expandedLines.splice(i, 1);
+                    else this.expandedLines.push(film.line);
+                },
+                async findTmdbDetails(film) {
+                    const mediaType = film.type === 'tv' ? 'tv' : 'movie';
+                    const key = this.tmdbApiKey;
+                    let id = film.tmdbId;
+                    if (!id) {
+                        const imdb = (film.link || '').match(/tt\d+/);
+                        if (imdb) {
+                            const r = await fetch(`https://api.themoviedb.org/3/find/${imdb[0]}?api_key=${key}&external_source=imdb_id`);
+                            const d = await r.json();
+                            const hit = (mediaType === 'tv' ? d.tv_results : d.movie_results) || [];
+                            if (hit.length) id = hit[0].id;
+                        }
+                    }
+                    if (!id) {
+                        const yearParam = film.year ? (mediaType === 'tv' ? `&first_air_date_year=${film.year}` : `&year=${film.year}`) : '';
+                        const r = await fetch(`https://api.themoviedb.org/3/search/${mediaType}?api_key=${key}&query=${encodeURIComponent(this.getPosterLookupName(film))}${yearParam}`);
+                        const d = await r.json();
+                        if (d.results && d.results.length) id = d.results[0].id;
+                    }
+                    if (!id) return null;
+                    const r = await fetch(`https://api.themoviedb.org/3/${mediaType}/${id}?api_key=${key}`);
+                    return r.ok ? await r.json() : null;
+                },
+                async backfillDetailsFromTMDb() {
+                    if (!this.tmdbApiKey) { alert('TMDb API key required!'); return; }
+                    const tmdbCols = COLUMNS.filter(c => c.tmdb);
+                    const todo = this.films.filter(f => tmdbCols.some(c => !this.hasValue(f[c.key])));
+                    if (!todo.length) { alert('Every film already has its TMDb info.'); return; }
+                    if (!confirm(`Look up ${todo.length} film(s) on TMDb and fill in blank ${tmdbCols.filter(c => c.key !== 'tmdbId').map(c => c.label).join(', ')}?\n\nOnly empty fields are filled. Nothing you typed is changed.`)) return;
+
+                    this.backfillRunning = true;
+                    let updated = 0, notFound = 0;
+                    try {
+                        for (let i = 0; i < todo.length; i++) {
+                            const film = todo[i];
+                            this.showSyncStatus(`[${i + 1}/${todo.length}] ${this.getDisplayTitle(film)}`, '');
+                            try {
+                                const details = await this.findTmdbDetails(film);
+                                if (!details) { notFound++; continue; }
+                                if (this.applyTmdbDetails(film, details, false) > 0) updated++;
+                            } catch (e) {
+                                console.error('Backfill failed for', film.film, e);
+                                notFound++;
+                            }
+                            await new Promise(r => setTimeout(r, 120)); // be polite to TMDb
+                        }
+                        if (updated > 0) {
+                            const ok = await this.saveToGitHub();
+                            if (ok) alert(`Filled in info for ${updated} film(s).` + (notFound ? `\n${notFound} couldn't be found on TMDb.` : ''));
+                        } else {
+                            alert('Nothing new found on TMDb.' + (notFound ? `\n${notFound} couldn't be found.` : ''));
+                        }
+                    } finally {
+                        this.backfillRunning = false;
+                    }
+                },
+
                 // UTF-8 safe Base64 (btoa/atob crash on curly quotes, em dashes, non-Latin titles)
                 toB64(str) {
                     const bytes = new TextEncoder().encode(str);
@@ -2893,28 +3081,8 @@
                 },
 
                 formatColumnName(col) {
-                    const names = {
-                        line: '#',
-                        type: 'Type',
-                        film: 'Title',
-                        year: 'Year',
-                        director: 'Director',
-                        duration: 'Duration',
-                        streaming: 'Streaming',
-                        platformLink_0m3u8: '0m3u8',
-                        platformLink_0480p: '0480p',
-                        platformLink_0720p: '0720p',
-                        platformLink_1080p: '1080p',
-                        platformLink_GoogleDrive: 'GoogleDrive',
-                        platformLink_iTunes: 'iTunes',
-                        platformLink_AmazonPrime: 'AmazonPrime',
-                        podcast: 'Podcast',
-                        dateAdded: 'Date Added',
-                        tags: 'Tags',
-                        startTime: 'Start Time',
-                        actions: 'Actions'
-                    };
-                    return names[col] || col;
+                    const c = COLUMNS.find(c => c.key === col);
+                    return c ? c.label : col;
                 },
 
                 isNewEntry(film) {
@@ -3676,7 +3844,8 @@
                         platformLink_AmazonPrime: '',
                         podcastLink: '',
                         dateAdded: this.getTodayDate(),
-                        tagsInput: ''
+                        tagsInput: '',
+                        ...this.detailFormValues(null)
                     };
                     this.showFilmModal = true;
                 },
@@ -3705,7 +3874,8 @@
                         platformLink_AmazonPrime: film.platformLink_AmazonPrime || '',
                         podcastLink: film.podcastLink || '',
                         dateAdded: film.dateAdded || this.getTodayDate(),
-                        tagsInput: ''
+                        tagsInput: '',
+                        ...this.detailFormValues(film)
                     };
                     this.showFilmModal = true;
                 },
@@ -3780,7 +3950,8 @@
                                 platformLink_AmazonPrime: this.filmForm.platformLink_AmazonPrime,
                                 podcastLink: this.filmForm.podcastLink,
                                 dateAdded: this.films[index].dateAdded,
-                                tags: allTags
+                                tags: allTags,
+                                ...this.detailValuesFromForm()
                             };
                         }
                     } else {
@@ -3807,7 +3978,8 @@
                             platformLink_AmazonPrime: this.filmForm.platformLink_AmazonPrime,
                             podcastLink: this.filmForm.podcastLink,
                             dateAdded: this.getTodayDate(),
-                            tags: allTags
+                            tags: allTags,
+                            ...this.detailValuesFromForm()
                         };
 
                         if (this.filmForm.type === 'tv') {
@@ -3869,7 +4041,12 @@
                         this.filterSoldOutPosters = settings.filterSoldOutPosters !== undefined ? settings.filterSoldOutPosters : true;
                         this.tagsExpanded = settings.tagsExpanded !== undefined ? settings.tagsExpanded : false;
                         if (settings.visibleColumns) {
-                            this.visibleColumns = settings.visibleColumns;
+                            // Merge: new columns get their defaults, removed columns are dropped
+                            const merged = defaultVisibility();
+                            for (const key of Object.keys(merged)) {
+                                if (key in settings.visibleColumns) merged[key] = !!settings.visibleColumns[key];
+                            }
+                            this.visibleColumns = merged;
                         }
                     }
                 },
@@ -4064,6 +4241,8 @@
                         if (details.external_ids && details.external_ids.imdb_id) {
                             this.filmForm.link = `https://www.imdb.com/title/${details.external_ids.imdb_id}/`;
                         }
+
+                        this.applyTmdbDetails(this.filmForm, details, true);
 
                         const quickAdd = this.addAfterSearch;
                         this.closeSearchModal();
