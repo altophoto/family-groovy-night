@@ -3821,7 +3821,14 @@
                     }
 
                     const saved = await this.saveToGitHub();
-                    if (saved) this.closeFilmModal();
+                    if (saved) {
+                        this.closeFilmModal();
+                    } else {
+                        // undo the unsaved new title so a retry doesn't create a duplicate
+                        if (!this.editingFilm) this.films.pop();
+                        this.showFilmModal = true; // keep/open the form so nothing typed is lost
+                    }
+                    return saved;
                 },
                 async deleteFilm(line) {
                     if (confirm('Delete this title?')) {
@@ -4058,10 +4065,16 @@
                             this.filmForm.link = `https://www.imdb.com/title/${details.external_ids.imdb_id}/`;
                         }
 
-                        const openForm = this.addAfterSearch;
+                        const quickAdd = this.addAfterSearch;
                         this.closeSearchModal();
-                        if (openForm) this.showFilmModal = true;
-                        this.showSyncStatus('Auto-filled from TMDb!', 'success');
+                        if (quickAdd) {
+                            // 🟢 quick add: save immediately, no form (edit or delete from the log if it's wrong)
+                            if (await this.saveFilm()) {
+                                this.showSyncStatus(`✓ Added "${this.filmForm.film}"`, 'success');
+                            }
+                        } else {
+                            this.showSyncStatus('Auto-filled from TMDb!', 'success');
+                        }
                     } catch (error) {
                         console.error('Error fetching details:', error);
                         alert('Error fetching details. Please try again.');
