@@ -97,7 +97,20 @@ async function getB2() {
 
   const basic = Buffer.from(`${keyId}:${appKey}`).toString("base64");
   const res = await fetch(B2_AUTH_URL, { headers: { Authorization: `Basic ${basic}` } });
-  if (!res.ok) throw new HttpError(502, `B2 authorization failed (${res.status})`);
+  if (!res.ok) {
+    // Safe diagnostics: the keyID is not secret; for the applicationKey only its
+    // length and first character are logged. B2 app keys are 31 characters and start with "K".
+    let b2Err = "";
+    try {
+      const e = await res.json();
+      b2Err = `${e.code || ""} ${e.message || ""}`.trim();
+    } catch {}
+    console.error(
+      `[b2] authorize failed: status=${res.status} b2=${b2Err || "-"} ` +
+        `keyId=${keyId} (length ${keyId.length}) appKey length=${appKey.length} starts="${appKey[0]}"`
+    );
+    throw new HttpError(502, `B2 authorization failed (${res.status})`);
+  }
   const data = await res.json();
 
   const allowed = data.allowed || {};
