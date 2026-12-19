@@ -1704,6 +1704,9 @@
                         </tr>
                         <tr v-if="isExpanded(film)" class="details-row" @click.stop>
                             <td :colspan="visibleColumnList.length">
+                                <film-files v-if="film.b2Folder"
+                                    :folder="film.b2Folder"
+                                    :token="githubToken"></film-files>
                                 <div class="details-panel">
                                     <div v-for="col in detailFormColumns" :key="col.key"
                                         v-show="hasValue(film[col.key])" class="details-item"
@@ -2383,6 +2386,7 @@
             { key: 'platformLink_iTunes', label: 'iTunes', header: '📺i', kind: 'icon', icon: '📺', show: false },
             { key: 'platformLink_AmazonPrime', label: 'AmazonPrime', header: '📺A', kind: 'icon', icon: '📺', show: false },
             { key: 'podcast', label: 'Podcast', header: '🎧', kind: 'icon', field: 'podcastLink', icon: '🎧', show: false },
+            { key: 'b2Folder', label: 'B2 Folder', kind: 'text', show: false, edit: 'text' },
             { key: 'dateAdded', label: 'Date Added', header: 'Added', kind: 'date', show: true, sort: true },
             { key: 'tags', label: 'Tags', kind: 'tags', show: false },
             { key: 'startTime', label: 'Start Time', kind: 'startTime', show: true, sort: true },
@@ -2393,7 +2397,7 @@
         const DETAIL_COLUMNS = COLUMNS.filter(c => c.edit || c.tmdb);
         const defaultVisibility = () => Object.fromEntries(COLUMNS.map(c => [c.key, !!c.show]));
 
-        createApp({
+        const app = createApp({
             data() {
                 return {
                     genreMapping: {
@@ -4288,6 +4292,8 @@
                 }
                 this.stopPosterRotation();
             }
-        }).mount('#app');
+        });
+        app.component('film-files', FilmFiles);
+        app.mount('#app');
     </script>
 </html>
