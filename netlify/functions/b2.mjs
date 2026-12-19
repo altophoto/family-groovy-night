@@ -34,8 +34,8 @@ class HttpError extends Error {
 }
 
 const env = (name, fallback = undefined) => {
-  const v = process.env[name];
-  return v === undefined || v === "" ? fallback : v;
+  const v = (process.env[name] ?? "").trim().replace(/^["']|["']$/g, "");
+  return v === "" ? fallback : v;
 };
 
 const json = (status, body) =>
