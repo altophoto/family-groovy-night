@@ -2033,7 +2033,7 @@
                 <button @click="batchUpdateGenresFromTMDb" style="background: #4CAF50;">
                     🎬 Update All Films with TMDb Genres
                 </button>
-
+                <button @click="autoMatchB2Folders" :disabled="!githubToken">📁 Match B2 Folders</button>
                 <div class="help-text" style="margin-top: 15px;">
                     <strong>⚠️ This will:</strong><br>
                     • Search TMDb for each film in your collection<br>
