@@ -1884,35 +1884,7 @@
 
         <!-- SETTINGS VIEW -->
         <div v-if="currentView === 'settings'">
-            <div class="settings-section">
-                <h2>GitHub Sync Setup</h2>
-                <p>Your data is stored in GitHub. Enter your Personal Access Token to enable syncing.</p>
-
-                <div class="form-group">
-                    <label>GitHub Personal Access Token</label>
-                    <input type="password" v-model="tokenInput"
-                        placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" />
-                    <small>
-                        Create a token at: GitHub → Settings → Developer settings → Personal access tokens → Tokens
-                        (classic)<br>
-                        Required permission: <strong>repo</strong> (Full control of private repositories)
-                    </small>
-                </div>
-
-                <button @click="saveToken">Save Token</button>
-                <button v-if="githubToken" class="secondary" @click="clearToken" style="margin-left: 10px;">Clear
-                    Token</button>
-
-                <div v-if="tokenSaved" class="token-status configured">
-                    ✓ Token configured and saved
-                </div>
-                <div v-else class="token-status not-configured">
-                    ⚠ Token not configured - GitHub sync disabled
-                </div>
-
-                <p style="margin-top: 20px;"><strong>Repository:</strong> altophoto/curly-octo-carnival</p>
-                <p><strong>Data files:</strong> films.json, tags/*.json, directors.json</p>
-            </div>
+            
 
             <div v-if="githubToken" class="settings-section">
                 <h2>Column Visibility</h2>
@@ -1933,90 +1905,7 @@
                 </div>
             </div>
 
-            <div v-if="githubToken" class="settings-section">
-                <h2>Tag Management</h2>
-                <p>Manage your predefined tags organized by category.</p>
-
-                <div v-for="(tags, category) in tagCategories" :key="category" class="tag-category">
-                    <h3>{{ category }}</h3>
-                    <div class="tag-manager">
-                        <input type="text" v-model="newTagInputs[category]" :placeholder="`Add new ${category} tag`"
-                            @keyup.enter="addPredefinedTag(category)" />
-                        <button @click="addPredefinedTag(category)">Add Tag</button>
-                    </div>
-
-                    <div class="predefined-tags-list" v-if="tags.length > 0">
-                        <div class="predefined-tag" v-for="tag in tags" :key="tag">
-                            {{ formatTag(tag) }}
-                            <span class="remove-tag" @click="removePredefinedTag(category, tag)">×</span>
-                        </div>
-                    </div>
-
-                    <p v-else style="margin-top: 10px; color: #888; font-size: 12px;">
-                        No {{ category }} tags yet.
-                    </p>
-                </div>
-
-                <div class="help-text">
-                    <strong>🎬 Special Poster Tags:</strong><br>
-                    • <strong>featured-poster</strong> - Shows this film 3x more often in rotation (gold border in
-                    table)<br>
-                    • <strong>hide-poster</strong> - Excludes this film from marquee rotation (faded in table)
-                </div>
-            </div>
-
-            <div v-if="githubToken" class="settings-section">
-                <h2>Director Management</h2>
-                <p>Manage your predefined directors for quick selection.</p>
-
-                <div class="tag-manager">
-                    <input type="text" v-model="newDirectorInput" placeholder="Add director (e.g., 'Steven Spielberg')"
-                        @keyup.enter="addPredefinedDirector" />
-                    <button @click="addPredefinedDirector">Add Director</button>
-                </div>
-
-                <div class="predefined-directors-list" v-if="predefinedDirectors.length > 0">
-                    <div class="predefined-director" v-for="director in predefinedDirectors" :key="director">
-                        {{ director }}
-                        <span class="remove-tag" @click="removePredefinedDirector(director)">×</span>
-                    </div>
-                </div>
-
-                <p v-else style="margin-top: 15px; color: #888; font-size: 14px;">
-                    No predefined directors yet. Add some to make entry easier!
-                </p>
-            </div>
-
-            <div v-if="githubToken" class="settings-section">
-                <h2>TMDb API Setup</h2>
-                <p>Optional: Add your TMDb API key to display movie and TV show posters in the marquee and enable
-                    auto-fill.</p>
-
-                <div class="form-group">
-                    <label>TMDb API Key</label>
-                    <input type="password" v-model="tmdbKeyInput" placeholder="Your TMDb API key" />
-                    <small>
-                        Get a free API key at: <a href="https://www.themoviedb.org/settings/api"
-                            target="_blank">https://www.themoviedb.org/settings/api</a>
-                    </small>
-                </div>
-
-                <button @click="saveTmdbKey">Save API Key</button>
-                <button v-if="tmdbApiKey" class="secondary" @click="clearTmdbKey" style="margin-left: 10px;">Clear
-                    Key</button>
-
-                <div v-if="tmdbApiKey" class="token-status configured">
-                    ✓ TMDb API key configured (supports movies & TV shows + auto-fill)
-                </div>
-                <div v-else class="token-status not-configured">
-                    ⚠ TMDb API key not configured - Posters and auto-fill disabled
-                </div>
-
-                <div v-if="tmdbApiKey" class="cache-info">
-                    📦 Poster cache: {{ posterCacheSize }} items cached •
-                    <a href="#" @click.prevent="clearPosterCache" style="color: #ff6b6b;">Clear cache</a>
-                </div>
-            </div>
+            
             <div v-if="githubToken && tmdbApiKey" class="settings-section">
                 <h2>Fill Missing Info from TMDb</h2>
                 <p>Fill in blank Tagline, Description, Country, Language and Budget for films already in your log.
@@ -2053,6 +1942,58 @@
                     • Make ~250 API calls (well within TMDb's free tier limits)
                 </div>
             </div>
+            <div v-if="githubToken" class="settings-section">
+                <h2>Tag Management</h2>
+                <p>Manage your predefined tags organized by category.</p>
+
+                <div v-for="(tags, category) in tagCategories" :key="category" class="tag-category">
+                    <h3>{{ category }}</h3>
+                    <div class="tag-manager">
+                        <input type="text" v-model="newTagInputs[category]" :placeholder="`Add new ${category} tag`"
+                            @keyup.enter="addPredefinedTag(category)" />
+                        <button @click="addPredefinedTag(category)">Add Tag</button>
+                    </div>
+
+                    <div class="predefined-tags-list" v-if="tags.length > 0">
+                        <div class="predefined-tag" v-for="tag in tags" :key="tag">
+                            {{ formatTag(tag) }}
+                            <span class="remove-tag" @click="removePredefinedTag(category, tag)">×</span>
+                        </div>
+                    </div>
+
+                    <p v-else style="margin-top: 10px; color: #888; font-size: 12px;">
+                        No {{ category }} tags yet.
+                    </p>
+                </div>
+
+                <div class="help-text">
+                    <strong>🎬 Special Poster Tags:</strong><br>
+                    • <strong>featured-poster</strong> - Shows this film 3x more often in rotation (gold border in
+                    table)<br>
+                    • <strong>hide-poster</strong> - Excludes this film from marquee rotation (faded in table)
+                </div>
+            </div>
+            <div v-if="githubToken" class="settings-section">
+                <h2>Director Management</h2>
+                <p>Manage your predefined directors for quick selection.</p>
+
+                <div class="tag-manager">
+                    <input type="text" v-model="newDirectorInput" placeholder="Add director (e.g., 'Steven Spielberg')"
+                        @keyup.enter="addPredefinedDirector" />
+                    <button @click="addPredefinedDirector">Add Director</button>
+                </div>
+
+                <div class="predefined-directors-list" v-if="predefinedDirectors.length > 0">
+                    <div class="predefined-director" v-for="director in predefinedDirectors" :key="director">
+                        {{ director }}
+                        <span class="remove-tag" @click="removePredefinedDirector(director)">×</span>
+                    </div>
+                </div>
+
+                <p v-else style="margin-top: 15px; color: #888; font-size: 14px;">
+                    No predefined directors yet. Add some to make entry easier!
+                </p>
+            </div>
             <div v-if="githubToken && tmdbApiKey" class="settings-section">
                 <h2>Marquee Auto-Rotation</h2>
                 <p>Automatically cycle through different film posters in the marquee display.</p>
@@ -2079,7 +2020,6 @@
                     episode). When selected, the show poster appears with a random episode's showtime.
                 </div>
             </div>
-
             <div v-if="githubToken" class="settings-section">
                 <h2>Target End Times</h2>
                 <p>Set different target end times for school nights and weekends. The "Start Time" column will calculate
@@ -2103,6 +2043,65 @@
                     Currently using: <strong>{{ isWeekendNight ? 'Weekend' : 'School Night' }}</strong> schedule ({{
                     currentTargetEndTime }})
                 </p>
+            </div>
+            <div class="settings-section">
+                <h2>GitHub Sync Setup</h2>
+                <p>Your data is stored in GitHub. Enter your Personal Access Token to enable syncing.</p>
+
+                <div class="form-group">
+                    <label>GitHub Personal Access Token</label>
+                    <input type="password" v-model="tokenInput"
+                        placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" />
+                    <small>
+                        Create a token at: GitHub → Settings → Developer settings → Personal access tokens → Tokens
+                        (classic)<br>
+                        Required permission: <strong>repo</strong> (Full control of private repositories)
+                    </small>
+                </div>
+
+                <button @click="saveToken">Save Token</button>
+                <button v-if="githubToken" class="secondary" @click="clearToken" style="margin-left: 10px;">Clear
+                    Token</button>
+
+                <div v-if="tokenSaved" class="token-status configured">
+                    ✓ Token configured and saved
+                </div>
+                <div v-else class="token-status not-configured">
+                    ⚠ Token not configured - GitHub sync disabled
+                </div>
+
+                <p style="margin-top: 20px;"><strong>Repository:</strong> altophoto/curly-octo-carnival</p>
+                <p><strong>Data files:</strong> films.json, tags/*.json, directors.json</p>
+            </div>
+            <div v-if="githubToken" class="settings-section">
+                <h2>TMDb API Setup</h2>
+                <p>Optional: Add your TMDb API key to display movie and TV show posters in the marquee and enable
+                    auto-fill.</p>
+
+                <div class="form-group">
+                    <label>TMDb API Key</label>
+                    <input type="password" v-model="tmdbKeyInput" placeholder="Your TMDb API key" />
+                    <small>
+                        Get a free API key at: <a href="https://www.themoviedb.org/settings/api"
+                            target="_blank">https://www.themoviedb.org/settings/api</a>
+                    </small>
+                </div>
+
+                <button @click="saveTmdbKey">Save API Key</button>
+                <button v-if="tmdbApiKey" class="secondary" @click="clearTmdbKey" style="margin-left: 10px;">Clear
+                    Key</button>
+
+                <div v-if="tmdbApiKey" class="token-status configured">
+                    ✓ TMDb API key configured (supports movies & TV shows + auto-fill)
+                </div>
+                <div v-else class="token-status not-configured">
+                    ⚠ TMDb API key not configured - Posters and auto-fill disabled
+                </div>
+
+                <div v-if="tmdbApiKey" class="cache-info">
+                    📦 Poster cache: {{ posterCacheSize }} items cached •
+                    <a href="#" @click.prevent="clearPosterCache" style="color: #ff6b6b;">Clear cache</a>
+                </div>
             </div>
         </div>
 
