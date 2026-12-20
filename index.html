@@ -2025,7 +2025,7 @@
                     {{ backfillRunning ? 'Working…' : '🎞️ Fill Missing Info' }}
                 </button>
             </div>
-
+            <button @click="autoMatchB2Folders" :disabled="!githubToken">📁 Match B2 Folders</button>
             <div v-if="githubToken && tmdbApiKey" class="settings-section">
                 <h2>Batch Genre Update</h2>
                 <p>Retroactively add genre tags to all existing films by querying TMDb.</p>
@@ -2859,7 +2859,76 @@
                         this.backfillRunning = false;
                     }
                 },
+                async autoMatchB2Folders() {
+                    const prefix = prompt('Which Backblaze folder holds the film folders?', 'Movies/BGH Best of 2026/');
+                    if (!prefix) return;
 
+                    this.showSyncStatus('Asking Backblaze for folders…', '');
+                    let folders;
+                    try {
+                        const res = await fetch('/api/b2', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${this.githubToken}` },
+                            body: JSON.stringify({ action: 'folders', prefix })
+                        });
+                        const data = await res.json().catch(() => ({}));
+                        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+                        folders = data.folders;
+                    } catch (e) {
+                        alert('Could not list Backblaze folders:\n\n' + e.message);
+                        return;
+                    }
+                    if (!folders.length) { alert(`No folders found under "${prefix}".`); return; }
+
+                    // "The Last House (2026) [1080p]" and "Last House, The" both become "last house"
+                    const norm = s => String(s || '')
+                        .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+                        .toLowerCase()
+                        .replace(/\(\d{4}\)|\[[^\]]*\]/g, ' ')
+                        .replace(/&/g, ' and ')
+                        .replace(/[^a-z0-9]+/g, ' ')
+                        .replace(/ (the|a|an)$/, '')
+                        .replace(/^(the|a|an) /, '')
+                        .trim();
+
+                    const filmsByTitle = new Map();
+                    for (const f of this.films) {
+                        if (f.type === 'tv') continue;
+                        const k = norm(f.film);
+                        if (!filmsByTitle.has(k)) filmsByTitle.set(k, []);
+                        filmsByTitle.get(k).push(f);
+                    }
+
+                    const toFill = [], already = [], unmatched = [], ambiguous = [];
+                    for (const folder of folders) {
+                        const name = folder.split('/').pop();
+                        let cands = filmsByTitle.get(norm(name)) || [];
+                        const yr = name.match(/\((\d{4})\)/);
+                        if (yr && cands.length) cands = cands.filter(f => String(f.year) === yr[1]);
+                        if (!cands.length) { unmatched.push(name); continue; }
+                        // Re-watches of the same film share a folder; different years = different films
+                        if (new Set(cands.map(f => f.year || '')).size > 1) { ambiguous.push(name); continue; }
+                        for (const f of cands) {
+                            if (!this.hasValue(f.b2Folder)) toFill.push({ film: f, folder });
+                            else if (f.b2Folder.replace(/\/$/, '') !== folder) already.push(`${this.getDisplayTitle(f)} (keeps "${f.b2Folder}")`);
+                        }
+                    }
+
+                    const list = (arr, max = 25) => arr.slice(0, max).join('\n') + (arr.length > max ? `\n…and ${arr.length - max} more` : '');
+                    let msg = `Found ${folders.length} folder(s) in "${prefix}".\n\n`;
+                    if (toFill.length) msg += `Fill in B2 Folder for ${toFill.length} title(s):\n${list(toFill.map(m => `• ${this.getDisplayTitle(m.film)}`))}\n\n`;
+                    if (already.length) msg += `Left alone (already set to something else):\n${list(already)}\n\n`;
+                    if (ambiguous.length) msg += `Unsure (same title, different years — fill by hand):\n${list(ambiguous)}\n\n`;
+                    if (unmatched.length) msg += `No matching title in the log:\n${list(unmatched)}\n\n`;
+
+                    if (!toFill.length) { alert(msg + 'Nothing to fill in.'); return; }
+                    if (!confirm(msg + 'Save these to the log?')) return;
+
+                    for (const m of toFill) m.film.b2Folder = m.folder;
+                    if (await this.saveToGitHub()) {
+                        this.showSyncStatus(`✓ B2 Folder filled for ${toFill.length} title(s)`, 'success');
+                    }
+                },
                 // UTF-8 safe Base64 (btoa/atob crash on curly quotes, em dashes, non-Latin titles)
                 toB64(str) {
                     const bytes = new TextEncoder().encode(str);
