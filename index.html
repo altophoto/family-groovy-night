@@ -2024,8 +2024,11 @@
                 <button @click="backfillDetailsFromTMDb" :disabled="backfillRunning" style="background: #4CAF50;">
                     {{ backfillRunning ? 'Working…' : '🎞️ Fill Missing Info' }}
                 </button>
+                <button @click="autoMatchB2Folders" :disabled="!githubToken">
+                    📁 Match B2 Folders
+                </button>
             </div>
-            <div v-if="githubToken && tmdbApiKey" class="settings-section">
+            <!-- <div v-if="githubToken && tmdbApiKey" class="settings-section">
                 <h2>Fill Missing B2 Folder Data</h2>
                 <p>What it does: asks Backblaze for the folders under a path (default "Movies/BGH Best of 2026/"),
                     matches folder names to film titles, shows you the matches, and fills in B2 Folder only 
@@ -2033,7 +2036,7 @@
                 <button @click="autoMatchB2Folders" :disabled="!githubToken">
                     📁 Match B2 Folders
                 </button>
-            </div>
+            </div> -->
             <div v-if="githubToken && tmdbApiKey" class="settings-section">
                 <h2>Batch Genre Update</h2>
                 <p>Retroactively add genre tags to all existing films by querying TMDb.</p>
