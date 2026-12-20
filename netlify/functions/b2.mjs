@@ -11,6 +11,7 @@
 // Header:    Authorization: Bearer <github token>
 // Body (JSON), one of:
 //   { "action": "list",        "prefix": "Nominees-2026/Some Film/" }
+//   { "action": "folders",     "prefix": "Nominees-2026/" }            (immediate subfolders)
 //   { "action": "link",        "path": "Nominees-2026/Some Film/film.mkv", "ttlSeconds": 14400 }
 //   { "action": "shareFolder", "prefix": "Nominees-2026/Some Film/",       "ttlSeconds": 604800 }
 //
@@ -195,12 +196,34 @@ async function listFiles(b2, prefix) {
       ...(startFileName ? { startFileName } : {}),
     });
     for (const f of page.files || []) {
-      if (f.action && f.action !== "upload") continue; // skip folder markers etc.
+      if (f.action && f.action !== "upload") continue; // skip folder entries, hidden versions
+      // Skip zero-byte "folder marker" files that some tools create (name ends in "/" or ".bzEmpty")
+      if (f.fileName.endsWith("/") || f.fileName.endsWith("/.bzEmpty")) continue;
       files.push({ name: f.fileName, size: f.contentLength, uploaded: f.uploadTimestamp });
     }
     startFileName = page.nextFileName;
   } while (startFileName);
   return files;
+}
+
+async function listFolders(b2, prefix) {
+  // With delimiter "/", B2 returns each immediate subfolder once (action "folder").
+  const folders = [];
+  let startFileName = null;
+  do {
+    const page = await b2Call(b2, "b2_list_file_names", {
+      bucketId: b2.bucketId,
+      prefix,
+      delimiter: "/",
+      maxFileCount: 1000,
+      ...(startFileName ? { startFileName } : {}),
+    });
+    for (const f of page.files || []) {
+      if (f.action === "folder") folders.push(f.fileName.replace(/\/$/, ""));
+    }
+    startFileName = page.nextFileName;
+  } while (startFileName);
+  return folders;
 }
 
 async function authorize(b2, fileNamePrefix, ttl) {
@@ -231,6 +254,13 @@ export default async (req) => {
         return json(200, { prefix, files });
       }
 
+      case "folders": {
+        const prefix = cleanPath(body.prefix ?? allowedPrefix(b2), b2, { folder: true });
+        const folders = await listFolders(b2, prefix);
+        console.log(`[b2] ${user} folders "${prefix}" -> ${folders.length}`);
+        return json(200, { prefix, folders });
+      }
+
       case "link": {
         const path = cleanPath(body.path, b2);
         const ttl = clampTtl(body.ttlSeconds);
@@ -259,7 +289,7 @@ export default async (req) => {
       }
 
       default:
-        throw new HttpError(400, 'Unknown action (use "list", "link" or "shareFolder")');
+        throw new HttpError(400, 'Unknown action (use "list", "folders", "link" or "shareFolder")');
     }
   } catch (err) {
     const status = err instanceof HttpError ? err.status : 500;
