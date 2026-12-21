@@ -19,7 +19,10 @@ export default async (req) => {
     const pat = env("GITHUB_PAT");
     const owner = env("GITHUB_OWNER");
     const repo = env("GITHUB_REPO");
-    if (!pat || !owner || !repo) throw new HttpError(500, "GITHUB_PAT / GITHUB_OWNER / GITHUB_REPO are not set");
+    const missing = [["GITHUB_PAT", pat], ["GITHUB_OWNER", owner], ["GITHUB_REPO", repo]].filter(([, v]) => !v).map(([n]) => n);
+    if (missing.length) {
+      throw new HttpError(500, `Not visible to this function: ${missing.join(", ")} (check the name, its Scopes include Functions, then redeploy)`);
+    }
 
     const filePath = decodeURIComponent(new URL(req.url).pathname.replace(/^\/api\/github\//, ""));
     if (!SAFE_PATH.test(filePath) || filePath.split("/").some((s) => s === "" || s === "." || s === "..")) {
