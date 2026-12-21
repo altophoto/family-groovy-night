@@ -1,14 +1,8 @@
-# This is the netlify.toml file
+# netlify.toml — Family Groovy Night
 
 [build]
-  # This tells Netlify your site is just static files in the root.
+  # The site is plain static files in the repo root.
   publish = "."
-  # This tells Netlify where your serverless functions live.
+  # Server-side functions: auth.mjs, github.mjs, tmdb.mjs, b2.mjs.
+  # Each one declares its own /api/... path, so no redirect rules are needed.
   functions = "netlify/functions"
-
-[[redirects]]
-  # This is the "proxy" part.
-  # It forwards any request from /api/* to your function.
-  from = "/api/*"
-  to = "/.netlify/functions/proxy"
-  status = 200
