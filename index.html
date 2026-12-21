@@ -3523,13 +3523,20 @@
                     const password = this.tokenInput.trim();
                     if (!password) return;
                     this.tokenInput = '';
-                    const res = await fetch('/api/auth/login', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ password })
-                    });
+                    let res, data = {};
+                    try {
+                        res = await fetch('/api/auth/login', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ password })
+                        });
+                        data = await res.json().catch(() => ({}));
+                    } catch (e) {
+                        this.showSyncStatus('Could not reach the sign-in function', 'error');
+                        return;
+                    }
                     if (!res.ok) {
-                        this.showSyncStatus('Wrong password', 'error');
+                        this.showSyncStatus(`Sign-in failed (${res.status}): ${data.error || 'no details'}`, 'error');
                         return;
                     }
                     await this.loadToken();
