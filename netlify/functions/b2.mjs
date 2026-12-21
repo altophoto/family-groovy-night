@@ -8,7 +8,8 @@
 // short-lived download links to files in the private bucket.
 //
 // Endpoint:  POST /api/b2
-// Header:    Authorization: Bearer <github token>
+// Auth:      the site's session cookie (see auth.mjs), or
+//            Authorization: Bearer <github token> for a username in ALLOWED_GITHUB_USERS
 // Body (JSON), one of:
 //   { "action": "list",        "prefix": "Nominees-2026/Some Film/" }
 //   { "action": "folders",     "prefix": "Nominees-2026/" }            (immediate subfolders)
@@ -18,11 +19,13 @@
 // Environment variables (Netlify → Site configuration → Environment variables):
 //   B2_KEY_ID             required  B2 application key ID
 //   B2_APP_KEY            required  B2 application key (mark as secret). NEVER prefix with VITE_.
-//   ALLOWED_GITHUB_USERS  required  comma-separated GitHub usernames, e.g. "sebastian,kiddo1"
+//   ALLOWED_GITHUB_USERS  optional  comma-separated GitHub usernames (only for the token fallback)
 //   B2_ALLOWED_PREFIX     optional  only paths under this prefix can be listed/linked, e.g. "Library/"
 //                                   (defaults to the key's own name-prefix restriction, if any)
 //   DEFAULT_TTL_SECONDS   optional  default link lifetime (default 14400 = 4 hours)
 //   MAX_TTL_SECONDS       optional  cap on link lifetime (default and hard max 604800 = 7 days)
+
+import { readSession } from "../lib/session.mjs";
 
 const B2_AUTH_URL = "https://api.backblazeb2.com/b2api/v2/b2_authorize_account";
 const B2_HARD_MAX_TTL = 7 * 24 * 60 * 60; // Backblaze's own ceiling for download authorizations
@@ -160,7 +163,9 @@ function cleanPath(raw, b2, { folder = false } = {}) {
   }
   if (folder && path && !path.endsWith("/")) path += "/";
   const root = allowedPrefix(b2);
-  if (!path.startsWith(root)) throw new HttpError(403, "Outside the shared area");
+  if (!path.startsWith(root)) {
+    throw new HttpError(403, `Outside the shared area: asked for "${path}", allowed "${root}"`);
+  }
   if (!folder && path.endsWith("/")) throw new HttpError(400, "That is a folder, not a file");
   return path;
 }
@@ -242,7 +247,10 @@ async function authorize(b2, fileNamePrefix, ttl) {
 export default async (req) => {
   try {
     if (req.method !== "POST") throw new HttpError(405, "POST only");
-    const user = await requireAllowedUser(req.headers.get("authorization"));
+    // A signed-in session (site password) is enough; a GitHub token on the
+    // allowlist still works as a fallback.
+    const session = readSession(req);
+    const user = session ? session.role : await requireAllowedUser(req.headers.get("authorization"));
     const body = await req.json().catch(() => ({}));
     const b2 = await getB2();
 
