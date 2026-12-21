@@ -2051,7 +2051,7 @@
                 <div class="form-group">
                     <label>GitHub Personal Access Token</label>
                     <input type="password" v-model="tokenInput"
-                        placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" />
+                        placeholder="Site password" />
                     <small>
                         Create a token at: GitHub → Settings → Developer settings → Personal access tokens → Tokens
                         (classic)<br>
@@ -2059,9 +2059,8 @@
                     </small>
                 </div>
 
-                <button @click="saveToken">Save Token</button>
-                <button v-if="githubToken" class="secondary" @click="clearToken" style="margin-left: 10px;">Clear
-                    Token</button>
+                <button @click="saveToken">Sign in</button>
+                <button v-if="githubToken" class="secondary" @click="clearToken" style="margin-left: 10px;">Sign out</button>
 
                 <div v-if="tokenSaved" class="token-status configured">
                     ✓ Token configured and saved
@@ -2073,40 +2072,10 @@
                 <p style="margin-top: 20px;"><strong>Repository:</strong> altophoto/family-groovy-night</p>
                 <p><strong>Data files:</strong> films.json, tags/*.json, directors.json</p>
             </div>
-            <div v-if="githubToken" class="settings-section">
-                <h2>TMDb API Setup</h2>
-                <p>Optional: Add your TMDb API key to display movie and TV show posters in the marquee and enable
-                    auto-fill.</p>
-
-                <div class="form-group">
-                    <label>TMDb API Key</label>
-                    <input type="password" v-model="tmdbKeyInput" placeholder="Your TMDb API key" />
-                    <small>
-                        Get a free API key at: <a href="https://www.themoviedb.org/settings/api"
-                            target="_blank">https://www.themoviedb.org/settings/api</a>
-                    </small>
-                </div>
-
-                <button @click="saveTmdbKey">Save API Key</button>
-                <button v-if="tmdbApiKey" class="secondary" @click="clearTmdbKey" style="margin-left: 10px;">Clear
-                    Key</button>
-
-                <div v-if="tmdbApiKey" class="token-status configured">
-                    ✓ TMDb API key configured (supports movies & TV shows + auto-fill)
-                </div>
-                <div v-else class="token-status not-configured">
-                    ⚠ TMDb API key not configured - Posters and auto-fill disabled
-                </div>
-
-                <div v-if="tmdbApiKey" class="cache-info">
-                    📦 Poster cache: {{ posterCacheSize }} items cached •
-                    <a href="#" @click.prevent="clearPosterCache" style="color: #ff6b6b;">Clear cache</a>
-                </div>
-            </div>
         </div>
 
         <!-- Add/Edit Film Modal -->
-        <div class="modal" v-if="showFilmModal" @click.self="closeFilmModal">
+        <div class="modal" v-if="showFilmModal" v-if="role === 'admin'" @click.self="closeFilmModal">
             <div class="modal-content">
                 <h2>{{ editingFilm ? 'Edit Title' : 'Add New Title' }}</h2>
 
@@ -2418,6 +2387,7 @@
                     githubFile: 'films.json',
                     githubDirectorsFile: 'directors.json',
                     githubToken: '',
+                    role: '',
                     tokenInput: '',
                     tokenSaved: false,
                     tagCategories: {
@@ -2819,7 +2789,7 @@
                     if (!id) {
                         const imdb = (film.link || '').match(/tt\d+/);
                         if (imdb) {
-                            const r = await fetch(`https://api.themoviedb.org/3/find/${imdb[0]}?api_key=${key}&external_source=imdb_id`);
+                            const r = await fetch(`/api/tmdb/find/${imdb[0]}?api_key=${key}&external_source=imdb_id`);
                             const d = await r.json();
                             const hit = (mediaType === 'tv' ? d.tv_results : d.movie_results) || [];
                             if (hit.length) id = hit[0].id;
@@ -2827,12 +2797,12 @@
                     }
                     if (!id) {
                         const yearParam = film.year ? (mediaType === 'tv' ? `&first_air_date_year=${film.year}` : `&year=${film.year}`) : '';
-                        const r = await fetch(`https://api.themoviedb.org/3/search/${mediaType}?api_key=${key}&query=${encodeURIComponent(this.getPosterLookupName(film))}${yearParam}`);
+                        const r = await fetch(`/api/tmdb/search/${mediaType}?api_key=${key}&query=${encodeURIComponent(this.getPosterLookupName(film))}${yearParam}`);
                         const d = await r.json();
                         if (d.results && d.results.length) id = d.results[0].id;
                     }
                     if (!id) return null;
-                    const r = await fetch(`https://api.themoviedb.org/3/${mediaType}/${id}?api_key=${key}`);
+                    const r = await fetch(`/api/tmdb/${mediaType}/${id}?api_key=${key}`);
                     return r.ok ? await r.json() : null;
                 },
                 async backfillDetailsFromTMDb() {
@@ -2962,7 +2932,7 @@
                     try {
                         // Load movie genres
                         const movieResponse = await fetch(
-                            `https://api.themoviedb.org/3/genre/movie/list?api_key=${this.tmdbApiKey}`
+                            `/api/tmdb/genre/movie/list?api_key=${this.tmdbApiKey}`
                         );
                         const movieData = await movieResponse.json();
                         if (movieData.genres) {
@@ -2973,7 +2943,7 @@
 
                         // Load TV genres
                         const tvResponse = await fetch(
-                            `https://api.themoviedb.org/3/genre/tv/list?api_key=${this.tmdbApiKey}`
+                            `/api/tmdb/genre/tv/list?api_key=${this.tmdbApiKey}`
                         );
                         const tvData = await tvResponse.json();
                         if (tvData.genres) {
@@ -3068,7 +3038,7 @@
                             const mediaType = film.type === 'tv' ? 'tv' : 'movie';
                             const searchName = this.getPosterLookupName(film);
                             const yearParam = film.year ? (mediaType === 'tv' ? `&first_air_date_year=${film.year}` : `&year=${film.year}`) : '';
-                            const searchUrl = `https://api.themoviedb.org/3/search/${mediaType}?api_key=${this.tmdbApiKey}&query=${encodeURIComponent(searchName)}${yearParam}`;
+                            const searchUrl = `/api/tmdb/search/${mediaType}?api_key=${this.tmdbApiKey}&query=${encodeURIComponent(searchName)}${yearParam}`;
 
                             const response = await fetch(searchUrl);
                             const data = await response.json();
@@ -3286,7 +3256,7 @@
                     if (!this.githubToken) return;
 
                     try {
-                        const url = `https://api.github.com/repos/${this.githubOwner}/${this.githubRepo}/contents/tags/${category}.json`;
+                        const url = `/api/github/tags/${category}.json`;
                         const response = await fetch(url, {
                             headers: {
                                 'Authorization': `token ${this.githubToken}`,
@@ -3312,7 +3282,7 @@
 
                     try {
                         const content = this.toB64(JSON.stringify(this.tagCategories[category], null, 2));
-                        const url = `https://api.github.com/repos/${this.githubOwner}/${this.githubRepo}/contents/tags/${category}.json`;
+                        const url = `/api/github/tags/${category}.json`;
 
                         const body = {
                             message: `Update ${category} tags: ${new Date().toLocaleString()}`,
@@ -3362,7 +3332,7 @@
                     if (!this.githubToken) return;
 
                     try {
-                        const url = `https://api.github.com/repos/${this.githubOwner}/${this.githubRepo}/contents/${this.githubDirectorsFile}`;
+                        const url = `/api/github/${this.githubDirectorsFile}`;
                         const response = await fetch(url, {
                             headers: {
                                 'Authorization': `token ${this.githubToken}`,
@@ -3388,7 +3358,7 @@
 
                     try {
                         const content = this.toB64(JSON.stringify(this.predefinedDirectors, null, 2));
-                        const url = `https://api.github.com/repos/${this.githubOwner}/${this.githubRepo}/contents/${this.githubDirectorsFile}`;
+                        const url = `/api/github/${this.githubDirectorsFile}`;
 
                         const body = {
                             message: `Update directors: ${new Date().toLocaleString()}`,
@@ -3530,33 +3500,57 @@
                 updateCurrentTime() {
                     this.currentTime = new Date();
                 },
-                loadToken() {
-                    const saved = localStorage.getItem('githubToken');
-                    if (saved) {
-                        this.githubToken = saved;
-                        this.tokenSaved = true;
+                async loadToken() {
+                    // Asks the server whether this device is signed in.
+                    // 'session' is only a placeholder so the existing "if (!this.githubToken)"
+                    // checks pass. The real tokens never reach the browser.
+                    try {
+                        const res = await fetch('/api/auth/me');
+                        if (res.ok) {
+                            const { role } = await res.json();
+                            this.role = role;
+                            this.githubToken = 'session';
+                            this.tmdbApiKey = 'session';
+                            this.tokenSaved = true;
+                            localStorage.removeItem('githubToken'); // remove old real tokens from this device
+                            localStorage.removeItem('tmdbApiKey');
+                        }
+                    } catch (e) {
+                        console.error('Session check failed:', e);
                     }
                 },
-                saveToken() {
-                    if (this.tokenInput.trim()) {
-                        this.githubToken = this.tokenInput.trim();
-                        localStorage.setItem('githubToken', this.githubToken);
-                        this.tokenSaved = true;
-                        this.tokenInput = '';
-                        this.showSyncStatus('Token saved! Loading data...', 'success');
-                        this.loadFromGitHub();
-                        this.loadAllTagCategories();
-                        this.loadDirectorsFromGitHub();
+                async saveToken() {
+                    const password = this.tokenInput.trim();
+                    if (!password) return;
+                    this.tokenInput = '';
+                    const res = await fetch('/api/auth/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ password })
+                    });
+                    if (!res.ok) {
+                        this.showSyncStatus('Wrong password', 'error');
+                        return;
                     }
+                    await this.loadToken();
+                    this.showSyncStatus(this.role === 'admin' ? 'Signed in (can edit)' : 'Signed in', 'success');
+                    await this.loadFromGitHub();
+                    await this.loadAllTagCategories();
+                    await this.loadDirectorsFromGitHub();
+                    await this.loadGenreMappings();
                 },
-                clearToken() {
-                    if (confirm('Are you sure you want to clear your GitHub token?')) {
-                        this.githubToken = '';
-                        this.tokenInput = '';
-                        this.tokenSaved = false;
-                        localStorage.removeItem('githubToken');
-                        this.showSyncStatus('Token cleared', 'success');
-                    }
+                async clearToken() {
+                    if (!confirm('Sign out on this device?')) return;
+                    await fetch('/api/auth/logout', { method: 'POST' });
+                    this.githubToken = '';
+                    this.tmdbApiKey = '';
+                    this.tokenSaved = false;
+                    this.role = '';
+                    this.films = [];
+                    this.leftPoster = null;
+                    this.rightPoster = null;
+                    this.stopPosterRotation();
+                    this.showSyncStatus('Signed out', 'success');
                 },
                 loadTmdbKey() {
                     const saved = localStorage.getItem('tmdbApiKey');
@@ -3603,7 +3597,7 @@
                         const mediaType = film.type === 'tv' ? 'tv' : 'movie';
                         const searchName = this.getPosterLookupName(film);
                         const yearParam = film.year ? (mediaType === 'tv' ? `&first_air_date_year=${film.year}` : `&year=${film.year}`) : '';
-                        const searchUrl = `https://api.themoviedb.org/3/search/${mediaType}?api_key=${this.tmdbApiKey}&query=${encodeURIComponent(searchName)}${yearParam}`;
+                        const searchUrl = `/api/tmdb/search/${mediaType}?api_key=${this.tmdbApiKey}&query=${encodeURIComponent(searchName)}${yearParam}`;
 
                         const response = await fetch(searchUrl);
                         const data = await response.json();
@@ -3685,7 +3679,7 @@
 
                     this.loading = true;
                     try {
-                        const url = `https://api.github.com/repos/${this.githubOwner}/${this.githubRepo}/contents/${this.githubFile}`;
+                        const url = `/api/github/${this.githubFile}`;
                         const response = await fetch(url, {
                             headers: {
                                 'Authorization': `token ${this.githubToken}`,
@@ -3732,7 +3726,7 @@
                         this.showSyncStatus('No token configured', 'error');
                         return false;
                     }
-                    const url = `https://api.github.com/repos/${this.githubOwner}/${this.githubRepo}/contents/${this.githubFile}`;
+                    const url = `/api/github/${this.githubFile}`;
                     const headers = {
                         'Authorization': `token ${this.githubToken}`,
                         'Accept': 'application/vnd.github.v3+json',
@@ -4282,7 +4276,7 @@
 
                     try {
                         const mediaType = this.filmForm.type === 'tv' ? 'tv' : 'movie';
-                        const searchUrl = `https://api.themoviedb.org/3/search/${mediaType}?api_key=${this.tmdbApiKey}&query=${encodeURIComponent(this.tmdbSearchQuery)}`;
+                        const searchUrl = `/api/tmdb/search/${mediaType}?api_key=${this.tmdbApiKey}&query=${encodeURIComponent(this.tmdbSearchQuery)}`;
 
                         const response = await fetch(searchUrl);
                         const data = await response.json();
@@ -4296,7 +4290,7 @@
                 async selectSearchResult(result) {
                     try {
                         const mediaType = this.filmForm.type === 'tv' ? 'tv' : 'movie';
-                        const detailsUrl = `https://api.themoviedb.org/3/${mediaType}/${result.id}?api_key=${this.tmdbApiKey}&append_to_response=credits,external_ids`;
+                        const detailsUrl = `/api/tmdb/${mediaType}/${result.id}?api_key=${this.tmdbApiKey}&append_to_response=credits,external_ids`;
 
                         const response = await fetch(detailsUrl);
                         const details = await response.json();
@@ -4345,7 +4339,7 @@
             },
             async mounted() {
                 this.loadSettings();
-                this.loadToken();
+                await this.loadToken();
                 this.loadTmdbKey();
                 this.loadPosterCache();
 
