@@ -2129,6 +2129,64 @@
         const TAG_LIBRARIES = [
             // { tag: 'family-pick', label: 'Family Picks' },
         ];
+        /* =====================================================================
+           MERGING EDITS FROM TWO DEVICES
+           GitHub refuses a save made from an out-of-date copy of films.json. When that
+           happens, three versions are compared, film by film and field by field:
+             base    the log as this device last loaded or saved it
+             mine    the log on this device now
+             theirs  the log on GitHub now
+           Whatever only one side changed is kept. If both sides changed the same field
+           of the same film to different things, `ask` decides (true = keep mine).
+           ===================================================================== */
+        const isBlank = v => v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length);
+        const sameValue = (a, b) => (isBlank(a) && isBlank(b)) || JSON.stringify(a) === JSON.stringify(b);
+        const allKeys = (...films) => [...new Set(films.flatMap(f => Object.keys(f)))].filter(k => k !== 'line');
+        const isChanged = (a, b) => allKeys(a, b).some(k => !sameValue(a[k], b[k]));
+        // Same film = same line number, unless that number was reused for a different TMDb title
+        const sameFilm = (a, b) => a.line === b.line && !(a.tmdbId && b.tmdbId && a.tmdbId !== b.tmdbId);
+
+        function mergeFilm(base, mine, theirs, ask) {
+            const out = { ...theirs };
+            const clashes = [];
+            for (const k of allKeys(base, mine, theirs)) {
+                if (sameValue(mine[k], base[k]) || sameValue(mine[k], theirs[k])) continue; // nothing of mine to add
+                if (sameValue(theirs[k], base[k])) {
+                    out[k] = mine[k];
+                } else if (k === 'tags') {
+                    const was = base.tags || [], now = mine.tags || [];
+                    out.tags = [...new Set([
+                        ...(theirs.tags || []).filter(t => now.includes(t) || !was.includes(t)),
+                        ...now.filter(t => !was.includes(t))
+                    ])].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+                } else {
+                    clashes.push(k);
+                }
+            }
+            if (clashes.length && ask(mine, theirs, clashes)) clashes.forEach(k => { out[k] = mine[k]; });
+            return out;
+        }
+
+        function mergeLogs(base, mine, theirs, ask) {
+            const find = (list, film) => list.find(f => sameFilm(f, film));
+            const out = [];
+            for (const t of theirs) {
+                const b = find(base, t);
+                const m = find(mine, t);
+                if (!b) out.push(t);                                  // added on the other device
+                else if (m) out.push(mergeFilm(b, m, t, ask));
+                else if (isChanged(b, t)) out.push(t);                // deleted here but edited there: keep it
+            }
+            for (const m of mine) {
+                const b = find(base, m);
+                if (b && (find(theirs, m) || !isChanged(b, m))) continue; // handled above, or deleted there
+                // Added here (or edited here but deleted there). Renumber it if its line number is taken.
+                const taken = out.some(f => f.line === m.line);
+                out.push(taken ? { ...m, line: Math.max(...out.map(f => f.line), ...mine.map(f => f.line)) + 1 } : m);
+            }
+            return out;
+        }
+
         const app = createApp({
             data() {
                 return {
@@ -3084,24 +3142,28 @@
                     [this.leftPoster, this.rightPoster] = await Promise.all(
                         [first, second].map(f => this.loadPosterForFilm(pickEpisode(f))));
                 },
+                // Tidy up records from older versions of the site
+                cleanUpFilms(films) {
+                    films.forEach(f => {
+                        if (f.date && !f.dateAdded) {
+                            f.dateAdded = f.date;
+                            delete f.date;
+                        }
+                        if (!f.type) f.type = 'movie';
+                        if (f.type === 'tv' && f.showName && !f.film) f.film = this.getDisplayTitle(f);
+                    });
+                    return films;
+                },
                 async loadFromGitHub() {
                     this.loading = true;
                     this.logLoaded = false;
                     try {
                         const file = await this.readDataFile(FILMS_FILE);
-                        const films = file ? file.data : [];
-                        films.forEach(f => {
-                            // Tidy up records from older versions of the site
-                            if (f.date && !f.dateAdded) {
-                                f.dateAdded = f.date;
-                                delete f.date;
-                            }
-                            if (!f.type) f.type = 'movie';
-                            if (f.type === 'tv' && f.showName && !f.film) f.film = this.getDisplayTitle(f);
-                        });
+                        const films = this.cleanUpFilms(file ? file.data : []);
                         this.films = films;
                         this.fileSha = file ? file.sha : null;
                         this.logLoaded = true;
+                        this._baseFilms = JSON.stringify(films); // see MERGING EDITS above
                         this.loadTwoRandomPosters();
                         this.startPosterRotation();
                     } catch (error) {
@@ -3112,36 +3174,65 @@
                         this.loading = false;
                     }
                 },
-                async saveToGitHub(isRetry = false) {
+                // Saves run one at a time, so two quick taps can't collide with each other
+                saveToGitHub() {
+                    this._saveQueue = (this._saveQueue || Promise.resolve()).then(() => this.saveNow());
+                    return this._saveQueue;
+                },
+                async saveNow() {
                     try {
                         // Without this, saving after a failed load would replace the whole log with an empty one
                         if (!this.logLoaded) throw new Error('The film log never finished loading. Reload the page first.');
 
                         this.showSyncStatus('Syncing to GitHub...', '');
-                        const res = await this.writeDataFile(FILMS_FILE, this.films, this.fileSha, 'Update films');
-                        const body = await res.json().catch(() => ({}));
+                        const mine = JSON.stringify(this.films);
+                        let outgoing = JSON.parse(mine);
+                        let sha = this.fileSha;
+                        let merged = false;
 
-                        if (res.ok) {
-                            this.fileSha = body.content.sha;
-                            this.showSyncStatus('✓ Synced to GitHub', 'success');
-                            return true;
-                        }
+                        for (let attempt = 1; ; attempt++) {
+                            const res = await this.writeDataFile(FILMS_FILE, outgoing, sha, 'Update films');
+                            const body = await res.json().catch(() => ({}));
 
-                        // Stale file version (edited elsewhere): grab the current sha and try once more
-                        if ((res.status === 409 || res.status === 422) && !isRetry) {
-                            const latest = await this.readDataFile(FILMS_FILE);
-                            if (latest) {
-                                this.fileSha = latest.sha;
-                                return await this.saveToGitHub(true);
+                            if (res.ok) {
+                                this.fileSha = body.content.sha;
+                                this._baseFilms = JSON.stringify(outgoing);
+                                if (merged) {
+                                    // Show the merged log, plus anything changed here while it was saving
+                                    this.films = mergeLogs(JSON.parse(mine), JSON.parse(JSON.stringify(this.films)), outgoing, () => true);
+                                }
+                                this.showSyncStatus(merged ? '✓ Synced, and combined with changes from another device' : '✓ Synced to GitHub', 'success');
+                                return true;
                             }
+
+                            const outOfDate = res.status === 409 || res.status === 422;
+                            if (!outOfDate || attempt === 4) throw new Error(this.explainGitHubError(res.status, body));
+
+                            // Another device saved first: combine its changes with ours and try again
+                            if (attempt > 1) await new Promise(r => setTimeout(r, 700 * attempt)); // GitHub can lag briefly
+                            const latest = await this.readDataFile(FILMS_FILE);
+                            if (!latest) throw new Error(`${FILMS_FILE} is missing from GitHub.`);
+                            outgoing = mergeLogs(JSON.parse(this._baseFilms), JSON.parse(mine), this.cleanUpFilms(latest.data), this.askWhichToKeep);
+                            sha = latest.sha;
+                            merged = true;
                         }
-                        throw new Error(this.explainGitHubError(res.status, body));
                     } catch (error) {
                         console.error('Error saving to GitHub:', error);
                         this.showSyncStatus('✗ NOT saved — ' + error.message, 'error');
                         alert('NOT saved to GitHub.\n\n' + error.message);
                         return false;
                     }
+                },
+                askWhichToKeep(mine, theirs, keys) {
+                    const show = v => {
+                        const text = isBlank(v) ? '(blank)' : String(v);
+                        return text.length > 200 ? text.slice(0, 200) + '…' : text;
+                    };
+                    const lines = keys.map(k => `${this.formatColumnName(k)}\n  This device: ${show(mine[k])}\n  Other device: ${show(theirs[k])}`);
+                    return confirm(
+                        `"${this.getDisplayTitle(mine)}" was also changed on another device.\n\n${lines.join('\n\n')}\n\n` +
+                        `OK = keep this device's version\nCancel = keep the other device's version`
+                    );
                 },
                 showSyncStatus(message, type) {
                     this.syncStatus = message;
