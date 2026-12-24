@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Family Groovy Night</title>
-    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://unpkg.com/vue@3.5.48/dist/vue.global.prod.js"></script>
     <script src="film-files.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
@@ -192,7 +192,6 @@
         }
 
         tr {
-            cursor: pointer;
             transition: opacity 0.3s, border-left 0.3s;
         }
 
@@ -604,47 +603,6 @@
             margin-bottom: 0;
         }
 
-        /* Enhanced Tag Collapse Styling */
-        .tags-collapse-header {
-            background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
-            padding: 12px 15px;
-            border-radius: 8px;
-            border: 1px solid #444;
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            cursor: pointer;
-            user-select: none;
-            font-weight: bold;
-            color: #e0e0e0;
-            transition: all 0.3s;
-        }
-
-        .tags-collapse-header:hover {
-            background: linear-gradient(135deg, #3a3a3a 0%, #2a2a2a 100%);
-            border-color: #666;
-        }
-
-        .collapse-icon {
-            font-size: 12px;
-            transition: transform 0.3s;
-        }
-
-        .collapse-icon.collapsed {
-            transform: rotate(-90deg);
-        }
-
-        .tags-collapse-content {
-            max-height: 500px;
-            overflow: hidden;
-            transition: max-height 0.3s ease-out;
-        }
-
-        .tags-collapse-content.collapsed {
-            max-height: 0;
-        }
-
         input[type="text"],
         input[type="file"],
         input[type="number"],
@@ -695,38 +653,6 @@
 
         button.clone-btn:hover {
             background: #1565c0;
-        }
-
-        .tag-filters {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .tag-chip {
-            padding: 6px 12px;
-            background: #333;
-            border: 2px solid transparent;
-            border-radius: 20px;
-            font-size: 13px;
-            cursor: pointer;
-            transition: all 0.2s;
-            color: #e0e0e0;
-        }
-
-        .tag-chip:hover {
-            background: #444;
-        }
-
-        .tag-chip.active {
-            background: #555;
-            color: white;
-            border-color: #777;
-        }
-
-        .tag-chip.clear {
-            background: #c00;
-            color: white;
         }
 
         /* Tag Categories */
@@ -782,35 +708,6 @@
             background: #555;
             color: white;
             border-color: #777;
-        }
-
-        /* Director options - blue, less rounded */
-        .director-options {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-            margin-bottom: 10px;
-        }
-
-        .director-option {
-            padding: 5px 12px;
-            background: #1a2a3a;
-            border: 2px solid #2a4a6a;
-            border-radius: 4px;
-            font-size: 12px;
-            cursor: pointer;
-            transition: all 0.2s;
-            color: #a0c0e0;
-        }
-
-        .director-option:hover {
-            background: #2a3a4a;
-        }
-
-        .director-option.selected {
-            background: #2a5a8a;
-            color: white;
-            border-color: #4a7aaa;
         }
 
         .table-wrapper {
@@ -926,10 +823,6 @@
             cursor: default;
         }
         .details-panel {
-            position: sticky;   /* stays in view when the table is scrolled sideways on a phone */
-            left: 0;
-            max-width: min(100%, calc(100vw - 80px));
-            box-sizing: border-box;
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
             gap: 12px 20px;
@@ -1155,16 +1048,6 @@
             margin-top: 20px;
         }
 
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
-
-        .form-row .form-group {
-            margin-bottom: 0;
-        }
-
         .tv-episode-grid {
             display: grid;
             grid-template-columns: 80px 80px 1fr;
@@ -1311,16 +1194,6 @@
             border: 1px solid #555;
         }
 
-        .cache-info {
-            margin-top: 15px;
-            padding: 10px;
-            background: #222;
-            border-radius: 4px;
-            font-size: 12px;
-            color: #aaa;
-            border: 1px solid #333;
-        }
-
         .checkbox-group {
             display: flex;
             align-items: center;
@@ -1350,8 +1223,7 @@
             flex: 1;
         }
 
-        .predefined-tags-list,
-        .predefined-directors-list {
+        .predefined-tags-list {
             display: flex;
             gap: 6px;
             flex-wrap: wrap;
@@ -1369,26 +1241,13 @@
             gap: 8px;
         }
 
-        .predefined-director {
-            padding: 6px 12px;
-            background: #2a5a8a;
-            color: white;
-            border-radius: 4px;
-            font-size: 12px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .predefined-tag .remove-tag,
-        .predefined-director .remove-tag {
+        .predefined-tag .remove-tag {
             cursor: pointer;
             color: #ff6b6b;
             font-weight: bold;
         }
 
-        .predefined-tag .remove-tag:hover,
-        .predefined-director .remove-tag:hover {
+        .predefined-tag .remove-tag:hover {
             color: #ff4444;
         }
 
@@ -1485,6 +1344,14 @@
         .autofill-btn:hover {
             background: #45a049;
         }
+
+        /* Details row: poster, description beside it, then files, then facts */
+        .details-wrap {
+            position: sticky;   /* stays in view when the table is scrolled sideways on a phone */
+            left: 8px;
+            width: min(100%, calc(100vw - 60px));
+        }
+
         .detail-poster {
             float: left;
             width: 110px;
@@ -1493,12 +1360,37 @@
             border-radius: 6px;
             box-shadow: 0 2px 10px rgba(0, 0, 0, .6);
         }
+
         @media (min-width: 700px) {
-            .detail-poster { width: 160px; }
+            .detail-poster {
+                width: 160px;
+            }
         }
-        /* Start the file list below the poster instead of squeezing beside it */
-        .film-files { clear: both; }
-        .library-select { margin-right: .5rem; max-width: 100%; }
+
+        .details-lead {
+            line-height: 1.45;
+            white-space: pre-wrap;
+        }
+
+        .details-tagline {
+            font-style: italic;
+            opacity: .8;
+            margin-bottom: .4rem;
+        }
+
+        .film-files,
+        .details-panel {
+            clear: both;
+        }
+
+        .library-select {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .can-edit tbody tr {
+            cursor: pointer;
+        }
     </style>
 </head>
 
@@ -1531,7 +1423,7 @@
                 <div class="poster-frame-3d left" @click="manualRotatePosters">
                     <div class="poster-frame">
                         <img v-if="leftPoster.poster" :src="leftPoster.poster" :alt="leftPoster.title"
-                            class="poster-image" @error="handleLeftPosterError">
+                            class="poster-image" @error="leftPoster.poster = null">
                         <div v-else class="poster-placeholder">
                             🎬<br>{{ leftPoster.title }}
                         </div>
@@ -1572,7 +1464,7 @@
                 <div class="poster-frame-3d right" @click="manualRotatePosters">
                     <div class="poster-frame">
                         <img v-if="rightPoster.poster" :src="rightPoster.poster" :alt="rightPoster.title"
-                            class="poster-image" @error="handleRightPosterError">
+                            class="poster-image" @error="rightPoster.poster = null">
                         <div v-else class="poster-placeholder">
                             🎬<br>{{ rightPoster.title }}
                         </div>
@@ -1595,19 +1487,12 @@
             </div>
         </div>
 
-        <div v-if="syncStatus" class="sync-status" :class="syncStatusClass">
-            {{ syncStatus }}
-        </div>
-        <div v-if="!syncStatus" class="sync-status" :class="syncStatusClass">
-             Sync Status
-        </div>
-        
+        <div class="sync-status" :class="syncStatusClass">{{ syncStatus || 'Sync Status' }}</div>
 
-        <!-- Setup Required Notice -->
-        <div v-if="!githubToken && !loading && currentView !== 'settings'" class="setup-required">
-            <h2>⚙️ Setup Required</h2>
-            <p>To use GitHub as your database, you need to configure your GitHub Personal Access Token.</p>
-            <p>Go to <strong>Settings</strong> to set it up.</p>
+        <!-- Sign-in notice -->
+        <div v-if="sessionChecked && !signedIn && currentView !== 'settings'" class="setup-required">
+            <h2>🎟️ Sign in</h2>
+            <p>Enter the family password in <strong>Settings</strong> to see the film log.</p>
             <button @click="currentView = 'settings'">Go to Settings</button>
         </div>
 
@@ -1616,63 +1501,39 @@
             <p>Loading your film collection...</p>
         </div>
 
-        <!-- Navigation ➕Film 🟢Import/Export↕️Settings⚙️Film Log📽️📊 Statistic-->
-        <div v-if="githubToken || currentView === 'settings'" class="nav">
-            <button @click="currentView = 'log'" :class="{ active: currentView === 'log' }" :disabled="!githubToken">
+        <!-- Navigation: 📽️ log, 📊 statistics, ↕️ import/export, ⚙️ settings, 🟢 quick add -->
+        <div v-if="signedIn || currentView === 'settings'" class="nav">
+            <button @click="currentView = 'log'" :class="{ active: currentView === 'log' }" :disabled="!signedIn">
                 📽️
             </button>
             <button @click="currentView = 'stats'" :class="{ active: currentView === 'stats' }"
-                :disabled="!githubToken">
+                :disabled="!signedIn">
                 📊
             </button>
             <button @click="currentView = 'import'" :class="{ active: currentView === 'import' }"
-                :disabled="!githubToken">
+                :disabled="!signedIn">
                 ↕️
             </button>
             <button @click="currentView = 'settings'" :class="{ active: currentView === 'settings' }">
                 ⚙️
             </button>
-            <!-- Auto-fill button -->
-            <button type="button" class="autofill-btn" @click="startAddFromSearch">
+            <button v-if="isAdmin" type="button" class="autofill-btn" @click="startAddFromSearch">
                 🟢
             </button>
         </div>
 
         <!-- FILM LOG VIEW -->
-        <div v-if="currentView === 'log' && githubToken">
+        <div v-if="currentView === 'log' && signedIn">
             <div class="controls">
                 <select v-model="currentLibrary" @change="saveSettings" class="library-select" aria-label="Library">
                     <option v-for="lib in libraryOptions" :key="lib.key" :value="lib.key">{{ lib.label }}</option>
                 </select>
                 <div class="control-row">
                     <input type="text" v-model="searchQuery" placeholder="Search films..." />
-                    <!--button @click="openAddModal">+ Add Film/Show</button>
-                    <button class="secondary" @click="clearSearch" v-if="searchQuery">Clear</button-->
                 </div>
-
-                <!-- Collapsible Tags Section -->
-                <!--div v-if="allTagsFromFilms.length > 0">
-                    <div class="tags-collapse-header" @click="tagsExpanded = !tagsExpanded">
-                        <span class="collapse-icon" :class="{ collapsed: !tagsExpanded }">▼</span>
-                        <span>Filter by tag ({{ selectedTags.length }} active)</span>
-                    </div>
-                    <div class="tags-collapse-content" :class="{ collapsed: !tagsExpanded }">
-                        <div class="control-row">
-                            <div class="tag-filters">
-                                <div class="tag-chip" v-for="tag in allTagsFromFilms" :key="tag"
-                                    :class="{ active: selectedTags.includes(tag) }" @click="toggleTag(tag)">
-                                    {{ formatTag(tag) }}
-                                </div>
-                                <div class="tag-chip clear" v-if="selectedTags.length > 0" @click="selectedTags = []">
-                                    Clear filters
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div-->
             </div>
 
-            <div class="table-wrapper" v-if="filteredFilms.length > 0">
+            <div class="table-wrapper" :class="{ 'can-edit': isAdmin }" v-if="filteredFilms.length > 0">
                 <table>
                     <thead>
                         <tr>
@@ -1706,13 +1567,13 @@
                                 <template v-else-if="col.kind === 'tags'">
                                     <div class="tags-cell">
                                         <span class="tag-badge" :class="{ 'special-tag': isSpecialTag(tag) }"
-                                            v-for="tag in film.tags" :key="tag">{{ formatTag(tag) }}</span>
+                                            v-for="tag in film.tags" :key="tag">{{ tag }}</span>
                                     </div>
                                 </template>
                                 <template v-else-if="col.kind === 'startTime'">{{ calculateStartTime(film.duration) }}</template>
                                 <template v-else-if="col.kind === 'actions'">
                                     <div class="action-buttons" @click.stop>
-                                        <button class="edit-btn" @click="openEditModal(film)">Edit</button>
+                                        <button class="edit-btn" @click="openFilmModal(film)">Edit</button>
                                         <button class="delete-btn" @click="deleteFilm(film.line)">Delete</button>
                                     </div>
                                 </template>
@@ -1721,24 +1582,28 @@
                         </tr>
                         <tr v-if="isExpanded(film)" class="details-row" @click.stop>
                             <td :colspan="visibleColumnList.length">
-                                <img v-if="detailPoster(film)" :src="detailPoster(film)" class="detail-poster"
-                                     :alt="getDisplayTitle(film) + ' poster'" loading="lazy">
-                                <film-files v-if="film.b2Folder"
-                                    :folder="film.b2Folder"
-                                    :token="githubToken"></film-files>
-                                 
-                                <div class="details-panel">
-                                    <div v-for="col in detailFormColumns" :key="col.key"
-                                        v-show="hasValue(film[col.key])" class="details-item"
-                                        :class="{ wide: col.kind === 'longtext' || col.key === 'tagline' }">
-                                        <div class="details-label">{{ col.label }}</div>
-                                        <div class="details-value">{{ formatCell(film, col, true) }}</div>
+                                <div class="details-wrap">
+                                    <img v-if="detailPoster(film)" :src="detailPoster(film)" class="detail-poster"
+                                        :alt="getDisplayTitle(film) + ' poster'" loading="lazy">
+                                    <div class="details-lead">
+                                        <div v-if="film.tagline" class="details-tagline">{{ film.tagline }}</div>
+                                        <div v-if="film.description">{{ film.description }}</div>
                                     </div>
-                                    <div v-if="!detailFormColumns.some(c => hasValue(film[c.key]))" class="details-item wide">
-                                        <div class="details-value">Nothing here yet. Tap Edit to add your thoughts, rating and review.</div>
-                                    </div>
-                                    <div class="details-item wide">
-                                        <button class="edit-btn" @click="openEditModal(film)">Edit</button>
+                                    <!-- The site's sign-in cookie does the real check; film-files only needs a non-empty token -->
+                                    <film-files v-if="film.b2Folder" :folder="film.b2Folder" token="session"></film-files>
+                                    <div class="details-panel">
+                                        <div v-for="col in detailFactColumns" :key="col.key"
+                                            v-show="hasValue(film[col.key])" class="details-item"
+                                            :class="{ wide: col.kind === 'longtext' }">
+                                            <div class="details-label">{{ col.label }}</div>
+                                            <div class="details-value">{{ formatCell(film, col, true) }}</div>
+                                        </div>
+                                        <div v-if="!detailFormColumns.some(c => hasValue(film[c.key]))" class="details-item wide">
+                                            <div class="details-value">Nothing here yet.<span v-if="isAdmin"> Tap Edit to add your thoughts, rating and review.</span></div>
+                                        </div>
+                                        <div v-if="isAdmin" class="details-item wide">
+                                            <button class="edit-btn" @click="openFilmModal(film)">Edit</button>
+                                        </div>
                                     </div>
                                 </div>
                             </td>
@@ -1754,7 +1619,7 @@
         </div>
 
         <!-- STATISTICS VIEW -->
-        <div v-if="currentView === 'stats' && githubToken">
+        <div v-if="currentView === 'stats' && signedIn">
             <h2>Statistics</h2>
 
             <div class="stats-grid">
@@ -1778,49 +1643,9 @@
                     <div class="stat-value" style="font-size: 20px;">{{ mostRecentFilm }}</div>
                 </div>
 
-                <div class="stat-card">
-                    <h3>Films with Podcasts</h3>
-                    <div class="stat-value">{{ filmsWithPodcasts }}</div>
-                </div>
-
-                <div class="stat-card">
-                    <h3>Films with Streaming Links</h3>
-                    <div class="stat-value">{{ filmsWithStreaming }}</div>
-                </div>
-
-                <div class="stat-card">
-                    <h3>Films with Streaming Links (0m3u8)</h3>
-                    <div class="stat-value">{{ filmsWithStreaming_0m3u8 }}</div>
-                </div>
-
-                <div class="stat-card">
-                    <h3>Films with Streaming Links (0480p)</h3>
-                    <div class="stat-value">{{ filmsWithStreaming_0480p }}</div>
-                </div>
-
-                <div class="stat-card">
-                    <h3>Films with Streaming Links (0720p)</h3>
-                    <div class="stat-value">{{ filmsWithStreaming_0720p }}</div>
-                </div>
-
-                <div class="stat-card">
-                    <h3>Films with Streaming Links (1080p)</h3>
-                    <div class="stat-value">{{ filmsWithStreaming_1080p }}</div>
-                </div>
-
-                <div class="stat-card">
-                    <h3>Films with Streaming Links (GoogleDrive)</h3>
-                    <div class="stat-value">{{ filmsWithStreaming_GoogleDrive }}</div>
-                </div>
-
-                <div class="stat-card">
-                    <h3>Films with Streaming Links (iTunes)</h3>
-                    <div class="stat-value">{{ filmsWithStreaming_iTunes }}</div>
-                </div>
-
-                <div class="stat-card">
-                    <h3>Films with Streaming Links (AmazonPrime)</h3>
-                    <div class="stat-value">{{ filmsWithStreaming_AmazonPrime }}</div>
+                <div class="stat-card" v-for="stat in linkStats" :key="stat.label">
+                    <h3>Films with {{ stat.label }} links</h3>
+                    <div class="stat-value">{{ stat.count }}</div>
                 </div>
 
                 <div class="stat-card">
@@ -1834,11 +1659,11 @@
                 </div>
             </div>
 
-            <div class="stat-card" v-if="filmsByTag && Object.keys(filmsByTag).length > 0">
+            <div class="stat-card" v-if="Object.keys(filmsByTag).length > 0">
                 <h3>Films by Tag</h3>
                 <ul class="stat-list">
                     <li v-for="(count, tag) in filmsByTag" :key="tag">
-                        <span>{{ formatTag(tag) }}</span>
+                        <span>{{ tag }}</span>
                         <strong>{{ count }}</strong>
                     </li>
                 </ul>
@@ -1854,7 +1679,7 @@
                 </ul>
             </div>
 
-            <div class="stat-card" v-if="filmsByDecade && Object.keys(filmsByDecade).length > 0">
+            <div class="stat-card" v-if="Object.keys(filmsByDecade).length > 0">
                 <h3>Films by Decade Released</h3>
                 <ul class="stat-list">
                     <li v-for="(count, decade) in filmsByDecade" :key="decade">
@@ -1866,7 +1691,7 @@
         </div>
 
         <!-- IMPORT/EXPORT VIEW -->
-        <div v-if="currentView === 'import' && githubToken">
+        <div v-if="currentView === 'import' && signedIn">
             <div class="import-export">
                 <h2>Export Data</h2>
                 <p>Download your film log for backup, sharing, or printing.</p>
@@ -1876,7 +1701,7 @@
                 </div>
             </div>
 
-            <div class="import-export import-section">
+            <div v-if="isAdmin" class="import-export import-section">
                 <h2>Import JSON</h2>
                 <p>Upload a JSON file to merge with your existing data.</p>
                 <div class="file-input-wrapper">
@@ -1887,12 +1712,12 @@
                 </div>
             </div>
 
-            <div class="import-export import-section">
+            <div v-if="isAdmin" class="import-export import-section">
                 <h2>Import CSV</h2>
-                <p>Upload a CSV file with columns: type, film, link, year, director, duration, platformLink,
-                    podcastLink, dateAdded, tags</p>
-                <p><small>Type should be 'movie' or 'tv'. Duration and year should be just numbers. Tags should be
-                        comma-separated.</small></p>
+                <p>The first row must name the columns, in any order. <strong>film</strong> and
+                    <strong>duration</strong> are required. Also understood: {{ csvColumns.join(', ') }}.</p>
+                <p><small>Type should be 'movie' or 'tv'. Duration and year should be just numbers. Put quotes
+                        around a list of tags: "horror, comedy".</small></p>
                 <div class="file-input-wrapper">
                     <input type="file" accept=".csv" @change="handleCSVImport" ref="csvInput" />
                 </div>
@@ -1904,9 +1729,7 @@
 
         <!-- SETTINGS VIEW -->
         <div v-if="currentView === 'settings'">
-            
-
-            <div v-if="githubToken" class="settings-section">
+            <div v-if="signedIn" class="settings-section">
                 <h2>Column Visibility</h2>
                 <p>Choose which columns to display in your film log. Perfect for different viewing contexts (phone vs.
                     desktop).</p>
@@ -1919,34 +1742,26 @@
                     </div>
                 </div>
 
-                <div class="help-text" style="margin-top: 20px;">
+                <div v-if="isAdmin" class="help-text" style="margin-top: 20px;">
                     <strong>💡 Tip:</strong> Click any row in the film log to cycle its poster status: Normal → Featured
                     (gold border) → Hidden (faded) → Normal
                 </div>
             </div>
 
-            
-            <div v-if="githubToken && tmdbApiKey" class="settings-section">
-                <h2>Fill Missing Info from TMDb</h2>
-                <p>Fill in blank Tagline, Description, Country, Language and Budget for films already in your log.
-                    Your rating, thoughts and review are never touched.</p>
-                <button @click="backfillDetailsFromTMDb" :disabled="backfillRunning" style="background: #4CAF50;">
-                    {{ backfillRunning ? 'Working…' : '🎞️ Fill Missing Info' }}
-                </button>
-                <button @click="autoMatchB2Folders" :disabled="!githubToken">
-                    📁 Match B2 Folders
-                </button>
+            <div v-if="isAdmin" class="settings-section">
+                <h2>Fill Missing Info</h2>
+                <p><strong>TMDb:</strong> fills in blank Tagline, Description, Country, Language and Budget. Your rating,
+                    thoughts and review are never touched.</p>
+                <p><strong>B2 folders:</strong> matches Backblaze folder names to film titles and fills in blank B2
+                    Folders. You see the matches before anything is saved.</p>
+                <div class="export-buttons">
+                    <button class="autofill-btn" @click="backfillDetailsFromTMDb" :disabled="backfillRunning">
+                        {{ backfillRunning ? 'Working…' : '🎞️ Fill Missing Info' }}
+                    </button>
+                    <button @click="autoMatchB2Folders">📁 Match B2 Folders</button>
+                </div>
             </div>
-            <!-- <div v-if="githubToken && tmdbApiKey" class="settings-section">
-                <h2>Fill Missing B2 Folder Data</h2>
-                <p>What it does: asks Backblaze for the folders under a path (default "Movies/BGH Best of 2026/"),
-                    matches folder names to film titles, shows you the matches, and fills in B2 Folder only 
-                    where it's blank. Nothing is saved until you press OK.</p>
-                <button @click="autoMatchB2Folders" :disabled="!githubToken">
-                    📁 Match B2 Folders
-                </button>
-            </div> -->
-            <div v-if="githubToken && tmdbApiKey" class="settings-section">
+            <div v-if="isAdmin" class="settings-section">
                 <h2>Batch Genre Update</h2>
                 <p>Retroactively add genre tags to all existing films by querying TMDb.</p>
 
@@ -1957,12 +1772,11 @@
                     <strong>⚠️ This will:</strong><br>
                     • Search TMDb for each film in your collection<br>
                     • Add genre tags automatically (e.g., "action", "drama", "sci-fi")<br>
-                    • Skip films that already have 2+ genre tags<br>
-                    • Take 3-5 minutes for ~65 films<br>
-                    • Make ~250 API calls (well within TMDb's free tier limits)
+                    • Skip films that already have 6+ genre tags<br>
+                    • Take a few minutes for a few hundred films
                 </div>
             </div>
-            <div v-if="githubToken" class="settings-section">
+            <div v-if="isAdmin" class="settings-section">
                 <h2>Tag Management</h2>
                 <p>Manage your predefined tags organized by category.</p>
 
@@ -1976,7 +1790,7 @@
 
                     <div class="predefined-tags-list" v-if="tags.length > 0">
                         <div class="predefined-tag" v-for="tag in tags" :key="tag">
-                            {{ formatTag(tag) }}
+                            {{ tag }}
                             <span class="remove-tag" @click="removePredefinedTag(category, tag)">×</span>
                         </div>
                     </div>
@@ -1993,28 +1807,7 @@
                     • <strong>hide-poster</strong> - Excludes this film from marquee rotation (faded in table)
                 </div>
             </div>
-            <div v-if="githubToken" class="settings-section">
-                <h2>Director Management</h2>
-                <p>Manage your predefined directors for quick selection.</p>
-
-                <div class="tag-manager">
-                    <input type="text" v-model="newDirectorInput" placeholder="Add director (e.g., 'Steven Spielberg')"
-                        @keyup.enter="addPredefinedDirector" />
-                    <button @click="addPredefinedDirector">Add Director</button>
-                </div>
-
-                <div class="predefined-directors-list" v-if="predefinedDirectors.length > 0">
-                    <div class="predefined-director" v-for="director in predefinedDirectors" :key="director">
-                        {{ director }}
-                        <span class="remove-tag" @click="removePredefinedDirector(director)">×</span>
-                    </div>
-                </div>
-
-                <p v-else style="margin-top: 15px; color: #888; font-size: 14px;">
-                    No predefined directors yet. Add some to make entry easier!
-                </p>
-            </div>
-            <div v-if="githubToken && tmdbApiKey" class="settings-section">
+            <div v-if="signedIn" class="settings-section">
                 <h2>Marquee Auto-Rotation</h2>
                 <p>Automatically cycle through different film posters in the marquee display.</p>
 
@@ -2040,7 +1833,7 @@
                     episode). When selected, the show poster appears with a random episode's showtime.
                 </div>
             </div>
-            <div v-if="githubToken" class="settings-section">
+            <div v-if="signedIn" class="settings-section">
                 <h2>Target End Times</h2>
                 <p>Set different target end times for school nights and weekends. The "Start Time" column will calculate
                     backwards based on film duration.</p>
@@ -2049,13 +1842,11 @@
                     <div class="form-group">
                         <label>School Nights (Sun-Thu)</label>
                         <input type="time" v-model="schoolNightEndTime" @change="saveSettings" class="time-input" />
-                        <small>Default: 8:00 PM</small>
                     </div>
 
                     <div class="form-group">
                         <label>Weekend Nights (Fri-Sat)</label>
                         <input type="time" v-model="weekendNightEndTime" @change="saveSettings" class="time-input" />
-                        <small>Default: 10:00 PM</small>
                     </div>
                 </div>
 
@@ -2065,37 +1856,27 @@
                 </p>
             </div>
             <div class="settings-section">
-                <h2>GitHub Sync Setup</h2>
-                <p>Your data is stored in GitHub. Enter your Personal Access Token to enable syncing.</p>
-
-                <div class="form-group">
-                    <label>GitHub Personal Access Token</label>
-                    <input type="password" v-model="tokenInput"
-                        placeholder="Site password" />
-                    <small>
-                        Create a token at: GitHub → Settings → Developer settings → Personal access tokens → Tokens
-                        (classic)<br>
-                        Required permission: <strong>repo</strong> (Full control of private repositories)
-                    </small>
-                </div>
-
-                <button @click="saveToken">Sign in</button>
-                <button v-if="githubToken" class="secondary" @click="clearToken" style="margin-left: 10px;">Sign out</button>
-
-                <div v-if="tokenSaved" class="token-status configured">
-                    ✓ Token configured and saved
-                </div>
-                <div v-else class="token-status not-configured">
-                    ⚠ Token not configured - GitHub sync disabled
-                </div>
-
-                <p style="margin-top: 20px;"><strong>Repository:</strong> altophoto/family-groovy-night</p>
-                <p><strong>Data files:</strong> films.json, tags/*.json, directors.json</p>
+                <h2>{{ signedIn ? 'Signed In' : 'Sign In' }}</h2>
+                <template v-if="signedIn">
+                    <div class="token-status configured">
+                        ✓ {{ isAdmin ? 'You can view and edit the log' : 'You can browse and watch' }}
+                    </div>
+                    <button class="secondary" @click="signOut" style="margin-top: 15px;">Sign out</button>
+                </template>
+                <form v-else @submit.prevent="signIn">
+                    <div class="form-group">
+                        <label for="site-password">Site password</label>
+                        <input id="site-password" type="password" v-model="passwordInput"
+                            autocomplete="current-password" autocapitalize="none" />
+                        <small>You stay signed in on this device for 30 days.</small>
+                    </div>
+                    <button type="submit">Sign in</button>
+                </form>
             </div>
         </div>
 
         <!-- Add/Edit Film Modal -->
-        <div class="modal" v-if="showFilmModal" v-if="role === 'admin'" @click.self="closeFilmModal">
+        <div class="modal" v-if="showFilmModal && isAdmin" @click.self="closeFilmModal">
             <div class="modal-content">
                 <h2>{{ editingFilm ? 'Edit Title' : 'Add New Title' }}</h2>
 
@@ -2117,7 +1898,7 @@
                     </div>
 
                     <!-- Auto-fill button -->
-                    <div class="form-group" v-if="tmdbApiKey">
+                    <div class="form-group">
                         <button type="button" class="autofill-btn" @click="openSearchModal">
                             🔍 Search & Auto-Fill from TMDb
                         </button>
@@ -2179,23 +1960,6 @@
                         </select>
                     </div>
 
-                    <!--div class="form-group">
-                        <div class="tag-selector" v-if="predefinedDirectors.length > 0">
-                            <label class="tag-selector-label">{{ filmForm.type === 'tv' ? 'Creator/Showrunner' :
-                                'Director' }}</label>
-                            <div class="director-options">
-                                <div class="director-option" v-for="director in predefinedDirectors" :key="director"
-                                    :class="{ selected: filmForm.director === director }"
-                                    @click="filmForm.director = director">
-                                    {{ director }}
-                                </div>
-                            </div>
-                        </div>
-                        <label>{{ filmForm.type === 'tv' ? 'Creator/Showrunner' : 'Director' }} (or type custom)</label>
-                        <input type="text" v-model="filmForm.director"
-                            :placeholder="filmForm.type === 'tv' ? 'e.g., Tim Burton' : 'e.g., Steven Spielberg'"
-                            tabindex="7" />
-                    </div-->
                     
                     <div class="form-group">
                         <label>Info Link</label>
@@ -2209,54 +1973,6 @@
                             tabindex="10" />
                         <small v-if="filmForm.type === 'tv'">Episode runtime</small>
                     </div>
-
-                    <!--div class="form-group">
-                        <label>Streaming Link</label>
-                        <input type="url" v-model="filmForm.platformLink" placeholder="https://..." tabindex="11" />
-                        <small>Direct link to watch (Netflix, Amazon, iTunes, etc.)</small>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Streaming Link 0m3u8</label>
-                        <input type="url" v-model="filmForm.platformLink_0m3u8" placeholder="https://..." tabindex="12" />
-                        <small>Direct link to watch 0m3u8 files (...c8cdd.mp4/index.m3u8)</small>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label>Streaming Link 0480p</label>
-                        <input type="url" v-model="filmForm.platformLink_0480p" placeholder="https://..." tabindex="13" />
-                        <small>Direct link to watch 0480p files</small>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label>Streaming Link 0720p</label>
-                        <input type="url" v-model="filmForm.platformLink_0720p" placeholder="https://..." tabindex="14" />
-                        <small>Direct link to watch 0720p files</small>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label>Streaming Link 1080p</label>
-                        <input type="url" v-model="filmForm.platformLink_1080p" placeholder="https://..." tabindex="15" />
-                        <small>Direct link to watch 1080p files</small>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label>Streaming Link Drive</label>
-                        <input type="url" v-model="filmForm.platformLink_GoogleDrive" placeholder="https://..." tabindex="16" />
-                        <small>Direct link to watch Google Drive files (https://drive.google.com...)</small>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label>Streaming Link Tunes</label>
-                        <input type="url" v-model="filmForm.platformLink_iTunes" placeholder="https://..." tabindex="17" />
-                        <small>Direct link to watch iTunes files</small>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label>Streaming Link Prime</label>
-                        <input type="url" v-model="filmForm.platformLink_AmazonPrime" placeholder="https://..." tabindex="18" />
-                        <small>Direct link to watch Amazon Prime files</small>
-                    </div-->
 
                     <div class="form-group">
                         <label>Podcast Link</label>
@@ -2276,7 +1992,7 @@
                             <div class="tag-options">
                                 <div class="tag-option" v-for="tag in tags" :key="tag"
                                     :class="{ selected: selectedFormTags.includes(tag) }" @click="toggleFormTag(tag)">
-                                    {{ formatTag(tag) }}
+                                    {{ tag }}
                                 </div>
                             </div>
                         </div>
@@ -2328,9 +2044,8 @@
             </div>
         </div>
     </div>
-    
-</body>
-<script>
+
+    <script>
         const { createApp } = Vue;
 
         /* =====================================================================
@@ -2346,7 +2061,10 @@
            sort     true = click the header to sort
            edit     adds a field to the add/edit form: 'text' | 'textarea' | 'number' | 'rating'
            tmdb     function that pulls the value from TMDb details (used by 🟢 quick add,
-                    the form's auto-fill button and "Fill Missing Info from TMDb")
+                    the form's auto-fill button and "Fill Missing Info")
+
+           To add another kind of link: add one line with kind 'icon' and edit 'text'.
+           The table, form, statistics and CSV import all pick it up from here.
            ===================================================================== */
         const SHORT_COUNTRY = { 'United States of America': 'USA', 'United Kingdom': 'UK' };
         const languageName = code => {
@@ -2394,6 +2112,20 @@
         // Fields stored in films.json by the generic code (form fields + TMDb-only fields like tmdbId)
         const DETAIL_COLUMNS = COLUMNS.filter(c => c.edit || c.tmdb);
         const defaultVisibility = () => Object.fromEntries(COLUMNS.map(c => [c.key, !!c.show]));
+        // Link columns (📺 and 🎧), and the films.json field each one reads
+        const LINK_COLUMNS = COLUMNS.filter(c => c.kind === 'icon').map(c => ({ ...c, field: c.field || c.key }));
+        const TEXT_CSV_COLUMNS = ['type', 'film', 'link', 'year', 'director', 'duration'];
+        const CSV_COLUMNS = [...new Set([...TEXT_CSV_COLUMNS, ...LINK_COLUMNS.map(c => c.field),
+            ...DETAIL_COLUMNS.map(c => c.key), 'dateAdded', 'tags'])];
+
+        const FILMS_FILE = 'films.json'; // in the family-groovy-night-data repo
+
+        // The folder "Match B2 Folders" suggests. Change the year each December.
+        const DEFAULT_B2_FOLDER = 'Movies/BGH Best of 2026/';
+
+        /* LIBRARIES — the views in the "Library" menu.
+           Folder libraries are automatic: every distinct parent folder in B2 Folder becomes one.
+           Tag-based ones go here: */
         const TAG_LIBRARIES = [
             // { tag: 'family-pick', label: 'Family Picks' },
         ];
@@ -2404,14 +2136,9 @@
                         movie: {},
                         tv: {}
                     },
-                    githubOwner: 'altophoto',
-                    githubRepo: 'family-groovy-night-data',
-                    githubFile: 'films.json',
-                    githubDirectorsFile: 'directors.json',
-                    githubToken: '',
-                    role: '',
-                    tokenInput: '',
-                    tokenSaved: false,
+                    role: '',              // '' (signed out), 'family' or 'admin'; set by the server
+                    sessionChecked: false,
+                    passwordInput: '',
                     tagCategories: {
                         genres: [],
                         awards: [],
@@ -2427,12 +2154,6 @@
                         technical: '',
                         opinions: ''
                     },
-                    tagsExpanded: false,
-                    predefinedDirectors: [],
-                    newDirectorInput: '',
-                    directorsSha: null,
-                    tmdbApiKey: '',
-                    tmdbKeyInput: '',
                     posterCache: {},
                     leftPoster: null,
                     rightPoster: null,
@@ -2444,7 +2165,7 @@
                     filterSoldOutPosters: true,
 
                     visibleColumns: defaultVisibility(),
-                    columns: COLUMNS,
+                    csvColumns: CSV_COLUMNS,
                     expandedLines: [],
                     backfillRunning: false,
 
@@ -2452,37 +2173,13 @@
                     films: [],
                     searchQuery: '',
                     currentLibrary: 'all',
-                    selectedTags: [],
                     selectedFormTags: [],
                     sortKey: 'line',
                     sortDirection: 'desc',
                     showFilmModal: false,
                     addAfterSearch: false,
                     editingFilm: null,
-                    filmForm: {
-                        type: 'movie',
-                        film: '',
-                        showName: '',
-                        season: null,
-                        episode: null,
-                        episodeTitle: '',
-                        year: '',
-                        director: '',
-                        link: '',
-                        duration: null,
-                        platformLink: '',
-                        // HERE!!
-                        platformLink_0m3u8: '',
-                        platformLink_0480p: '',
-                        platformLink_0720p: '',
-                        platformLink_1080p: '',
-                        platformLink_GoogleDrive: '',
-                        platformLink_iTunes: '',
-                        platformLink_AmazonPrime: '',
-                        podcastLink: '',
-                        dateAdded: '',
-                        tagsInput: ''
-                    },
+                    filmForm: {},          // filled by blankOrFilledForm()
                     showSearchModal: false,
                     tmdbSearchQuery: '',
                     searchResults: [],
@@ -2490,25 +2187,28 @@
                     importSuccess: false,
                     csvMessage: '',
                     csvSuccess: false,
-                    lastTinkered: new Date().toLocaleString(),
                     schoolNightEndTime: '22:00',
                     weekendNightEndTime: '23:30',
                     loading: false,
                     syncStatus: '',
                     syncStatusClass: '',
-                    fileSha: null
+                    fileSha: null,
+                    logLoaded: false       // saving is refused until films.json has loaded
                 };
             },
             computed: {
+                signedIn() {
+                    return this.role !== '';
+                },
+                isAdmin() {
+                    return this.role === 'admin';
+                },
                 isWeekendNight() {
                     const day = this.currentTime.getDay();
                     return day === 5 || day === 6;
                 },
                 currentTargetEndTime() {
                     return this.isWeekendNight ? this.weekendNightEndTime : this.schoolNightEndTime;
-                },
-                posterCacheSize() {
-                    return Object.keys(this.posterCache).length;
                 },
                 yearOptions() {
                     const currentYear = new Date().getFullYear();
@@ -2517,15 +2217,6 @@
                         years.push(year);
                     }
                     return years;
-                },
-                allTagsFromFilms() {
-                    const tags = new Set();
-                    this.films.forEach(f => {
-                        if (f.tags) {
-                            f.tags.forEach(t => tags.add(t));
-                        }
-                    });
-                    return Array.from(tags).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
                 },
                 availableFilmsForPosters() {
                     if (!this.filterSoldOutPosters) {
@@ -2566,12 +2257,16 @@
                     return candidates;
                 },
                 visibleColumnList() {
-                    return COLUMNS.filter(c => this.visibleColumns[c.key]);
+                    return COLUMNS.filter(c => this.visibleColumns[c.key] && (c.kind !== 'actions' || this.isAdmin));
                 },
                 detailFormColumns() {
                     // Your own fields (no TMDb source) first, then the TMDb-filled ones
                     const cols = COLUMNS.filter(c => c.edit);
                     return [...cols.filter(c => !c.tmdb), ...cols.filter(c => c.tmdb)];
+                },
+                detailFactColumns() {
+                    // Tagline and description are shown beside the poster instead
+                    return this.detailFormColumns.filter(c => c.key !== 'tagline' && c.key !== 'description');
                 },
                 libraryOptions() {
                     const opts = [{ key: 'all', label: `All titles (${this.films.length})` }];
@@ -2597,12 +2292,6 @@
                 },
                 filteredFilms() {
                     let filtered = this.films.filter(f => this.inLibrary(f));
-
-                    if (this.selectedTags.length > 0) {
-                        filtered = filtered.filter(f =>
-                            f.tags && this.selectedTags.some(tag => f.tags.includes(tag))
-                        );
-                    }
 
                     if (this.searchQuery) {
                         const query = this.searchQuery.toLowerCase();
@@ -2649,15 +2338,16 @@
                     });
                 },
                 totalDuration() {
-                    const total = this.films.reduce((sum, f) => sum + parseInt(f.duration), 0);
+                    const total = this.films.reduce((sum, f) => sum + (parseInt(f.duration) || 0), 0);
                     const hours = Math.floor(total / 60);
                     const mins = total % 60;
                     return `${hours}h ${mins}m`;
                 },
                 averageDuration() {
-                    if (this.films.length === 0) return '0 min';
-                    const total = this.films.reduce((sum, f) => sum + parseInt(f.duration), 0);
-                    return Math.round(total / this.films.length) + ' min';
+                    const timed = this.films.filter(f => parseInt(f.duration)).length;
+                    if (timed === 0) return '0 min';
+                    const total = this.films.reduce((sum, f) => sum + (parseInt(f.duration) || 0), 0);
+                    return Math.round(total / timed) + ' min';
                 },
                 mostRecentFilm() {
                     if (this.films.length === 0) return 'N/A';
@@ -2666,33 +2356,10 @@
                     );
                     return this.getDisplayTitle(sorted[0]);
                 },
-                filmsWithPodcasts() {
-                    return this.films.filter(f => f.podcastLink).length;
-                },
-                filmsWithStreaming() {
-                    return this.films.filter(f => f.platformLink).length;
-                },
-                // HERE!!
-                filmsWithStreaming_0m3u8() {
-                    return this.films.filter(f => f.platformLink_0m3u8).length;
-                },
-                filmsWithStreaming_0480p() {
-                    return this.films.filter(f => f.platformLink_0480p).length;
-                },
-                filmsWithStreaming_0720p() {
-                    return this.films.filter(f => f.platformLink_0720p).length;
-                },
-                filmsWithStreaming_1080p() {
-                    return this.films.filter(f => f.platformLink_1080p).length;
-                },
-                filmsWithStreaming_GoogleDrive() {
-                    return this.films.filter(f => f.platformLink_GoogleDrive).length;
-                },
-                filmsWithStreaming_iTunes() {
-                    return this.films.filter(f => f.platformLink_iTunes).length;
-                },
-                filmsWithStreaming_AmazonPrime() {
-                    return this.films.filter(f => f.platformLink_AmazonPrime).length;
+                linkStats() {
+                    return LINK_COLUMNS
+                        .map(c => ({ label: c.label, count: this.films.filter(f => f[c.field]).length }))
+                        .filter(stat => stat.count > 0);
                 },
                 movieCount() {
                     return this.films.filter(f => !f.type || f.type === 'movie').length;
@@ -2715,7 +2382,7 @@
                     const counts = {};
                     this.films.forEach(f => {
                         if (f.dateAdded) {
-                            const year = new Date(f.dateAdded).getFullYear();
+                            const year = f.dateAdded.slice(0, 4);
                             counts[year] = (counts[year] || 0) + 1;
                         }
                     });
@@ -2752,18 +2419,63 @@
                     }
                 },
                 filterSoldOutPosters() {
-                    if (this.tmdbApiKey && this.films.length >= 2) {
+                    if (this.signedIn && this.films.length >= 2) {
                         this.loadTwoRandomPosters();
                     }
                 },
                 currentTargetEndTime() {
-                    if (this.tmdbApiKey && this.films.length >= 2) {
+                    if (this.signedIn && this.films.length >= 2) {
                         this.loadTwoRandomPosters();
                     }
                 }
             },
 
             methods: {
+                // ---------- talking to the server ----------
+                // The sign-in cookie goes along with every request. The GitHub token and
+                // TMDb key are added by the Netlify functions and never reach the browser.
+                async tmdb(path) {
+                    const res = await fetch(`/api/tmdb/${path}`);
+                    if (!res.ok) throw new Error(`TMDb lookup failed (${res.status})`);
+                    return await res.json();
+                },
+                tmdbSearchPath(film) {
+                    const type = film.type === 'tv' ? 'tv' : 'movie';
+                    const yearField = type === 'tv' ? 'first_air_date_year' : 'year';
+                    return `search/${type}?query=${encodeURIComponent(this.getPosterLookupName(film))}` +
+                        (film.year ? `&${yearField}=${film.year}` : '');
+                },
+                // Returns { sha, data }, or null if the file doesn't exist yet
+                async readDataFile(path) {
+                    const res = await fetch(`/api/github/${path}`);
+                    if (res.status === 404) return null;
+                    const file = await res.json().catch(() => ({}));
+                    if (!res.ok) throw new Error(this.explainGitHubError(res.status, file));
+                    if (!file.content) throw new Error(`${path} came back empty (GitHub stops sending files over 1 MB this way)`);
+                    return { sha: file.sha, data: JSON.parse(this.fromB64(file.content)) };
+                },
+                writeDataFile(path, data, sha, message) {
+                    return fetch(`/api/github/${path}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            message: `${message}: ${new Date().toLocaleString()}`,
+                            content: this.toB64(JSON.stringify(data, null, 2)),
+                            ...(sha ? { sha } : {})
+                        })
+                    });
+                },
+                explainGitHubError(status, body) {
+                    const hints = {
+                        401: 'Sign in again in Settings. If that doesn\'t help, the GITHUB_PAT in Netlify may have expired.',
+                        403: 'If you are signed in with your own password, GITHUB_PAT needs Contents: Read and write.',
+                        404: 'GITHUB_PAT can\'t see the family-groovy-night-data repo.',
+                        409: 'The file changed elsewhere. Reload the page and try again.',
+                        422: 'File version mismatch. Reload the page and try again.'
+                    };
+                    return [`Error ${status}`, body.error || body.message, hints[status]].filter(Boolean).join(' — ');
+                },
+
                 // ---------- column helpers (driven by COLUMNS) ----------
                 hasValue(v) {
                     return v !== undefined && v !== null && v !== '';
@@ -2833,36 +2545,29 @@
                     } else {
                         this.expandedLines.push(film.line);
                         // Fetch the poster once; failures are remembered so we don't keep asking
-                        if (this.tmdbApiKey && !(this.getCacheKey(film) in this.posterCache)) {
+                        if (!(this.getCacheKey(film) in this.posterCache)) {
                             this.loadPosterForFilm(film);
                         }
                     }
                 },
                 async findTmdbDetails(film) {
                     const mediaType = film.type === 'tv' ? 'tv' : 'movie';
-                    const key = this.tmdbApiKey;
                     let id = film.tmdbId;
                     if (!id) {
                         const imdb = (film.link || '').match(/tt\d+/);
                         if (imdb) {
-                            const r = await fetch(`/api/tmdb/find/${imdb[0]}?api_key=${key}&external_source=imdb_id`);
-                            const d = await r.json();
+                            const d = await this.tmdb(`find/${imdb[0]}?external_source=imdb_id`);
                             const hit = (mediaType === 'tv' ? d.tv_results : d.movie_results) || [];
                             if (hit.length) id = hit[0].id;
                         }
                     }
                     if (!id) {
-                        const yearParam = film.year ? (mediaType === 'tv' ? `&first_air_date_year=${film.year}` : `&year=${film.year}`) : '';
-                        const r = await fetch(`/api/tmdb/search/${mediaType}?api_key=${key}&query=${encodeURIComponent(this.getPosterLookupName(film))}${yearParam}`);
-                        const d = await r.json();
+                        const d = await this.tmdb(this.tmdbSearchPath(film));
                         if (d.results && d.results.length) id = d.results[0].id;
                     }
-                    if (!id) return null;
-                    const r = await fetch(`/api/tmdb/${mediaType}/${id}?api_key=${key}`);
-                    return r.ok ? await r.json() : null;
+                    return id ? await this.tmdb(`${mediaType}/${id}`) : null;
                 },
                 async backfillDetailsFromTMDb() {
-                    if (!this.tmdbApiKey) { alert('TMDb API key required!'); return; }
                     const tmdbCols = COLUMNS.filter(c => c.tmdb);
                     const todo = this.films.filter(f => tmdbCols.some(c => !this.hasValue(f[c.key])));
                     if (!todo.length) { alert('Every film already has its TMDb info.'); return; }
@@ -2895,7 +2600,7 @@
                     }
                 },
                 async autoMatchB2Folders() {
-                    const prefix = prompt('Which Backblaze folder holds the film folders?', 'Movies/BGH Best of 2026/');
+                    const prefix = prompt('Which Backblaze folder holds the film folders?', DEFAULT_B2_FOLDER);
                     if (!prefix) return;
 
                     this.showSyncStatus('Asking Backblaze for folders…', '');
@@ -2903,7 +2608,7 @@
                     try {
                         const res = await fetch('/api/b2', {
                             method: 'POST',
-                            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${this.githubToken}` },
+                            headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ action: 'folders', prefix })
                         });
                         const data = await res.json().catch(() => ({}));
@@ -2983,211 +2688,76 @@
                     }
                 },
                 async loadGenreMappings() {
-                    if (!this.tmdbApiKey) return;
+                    for (const type of ['movie', 'tv']) {
+                        const data = await this.tmdb(`genre/${type}/list`);
+                        this.genreMapping[type] = Object.fromEntries((data.genres || []).map(g => [g.id, g.name.toLowerCase()]));
+                    }
+                },
+                getGenresFromIds(genreIds, mediaType) {
+                    return (genreIds || []).map(id => this.genreMapping[mediaType][id]).filter(Boolean);
+                },
+
+                async batchUpdateGenresFromTMDb() {
+                    if (!confirm(
+                        `This will search TMDb for all ${this.films.length} films and add genre tags.\n\n` +
+                        `This may take a few minutes.\n\nContinue?`
+                    )) return;
 
                     try {
-                        // Load movie genres
-                        const movieResponse = await fetch(
-                            `/api/tmdb/genre/movie/list?api_key=${this.tmdbApiKey}`
-                        );
-                        const movieData = await movieResponse.json();
-                        if (movieData.genres) {
-                            movieData.genres.forEach(g => {
-                                this.genreMapping.movie[g.id] = g.name.toLowerCase();
-                            });
-                        }
-
-                        // Load TV genres
-                        const tvResponse = await fetch(
-                            `/api/tmdb/genre/tv/list?api_key=${this.tmdbApiKey}`
-                        );
-                        const tvData = await tvResponse.json();
-                        if (tvData.genres) {
-                            tvData.genres.forEach(g => {
-                                this.genreMapping.tv[g.id] = g.name.toLowerCase();
-                            });
-                        }
-
-                        console.log('Genre mappings loaded:', this.genreMapping);
-                    } catch (error) {
-                        console.error('Error loading genre mappings:', error);
-                    }
-                },
-
-                getGenresFromIds(genreIds, mediaType) {
-                    if (!genreIds || !Array.isArray(genreIds)) return [];
-
-                    const mapping = this.genreMapping[mediaType] || {};
-                    return genreIds
-                        .map(id => mapping[id])
-                        .filter(name => name); // Remove undefined values
-                },
-
-                async addGenresToPredefined(genres) {
-                    // Add new genres to the predefined list
-                    let added = 0;
-                    genres.forEach(genre => {
-                        if (!this.tagCategories.genres.includes(genre)) {
-                            this.tagCategories.genres.push(genre);
-                            added++;
-                        }
-                    });
-
-                    if (added > 0) {
-                        this.tagCategories.genres.sort((a, b) => a.localeCompare(b));
-                        await this.saveTagCategory('genres');
-                    }
-
-                    return added;
-                },
-                async batchUpdateGenresFromTMDb() {
-                    if (!this.tmdbApiKey) {
-                        alert('TMDb API key required!');
+                        await this.loadGenreMappings();
+                    } catch (e) {
+                        alert('Could not load the genre list.\n\n' + e.message);
                         return;
                     }
 
-                    // Ensure genreMapping is initialized
-                    if (!this.genreMapping) {
-                        this.genreMapping = { movie: {}, tv: {} };
-                    }
-
-                    // Load genre mappings if not already loaded
-                    if (!this.genreMapping.movie || Object.keys(this.genreMapping.movie).length === 0) {
-                        this.showSyncStatus('Loading genre mappings from TMDb...', '');
-                        await this.loadGenreMappings();
-                    }
-
-                    const confirm = window.confirm(
-                        `This will search TMDb for all ${this.films.length} films and add genre tags.\n\n` +
-                        `This may take a few minutes and make many API calls.\n\n` +
-                        `Continue?`
-                    );
-
-                    if (!confirm) return;
-
-                    this.showSyncStatus('Starting genre update...', '');
-
-                    let updated = 0;
-                    let skipped = 0;
-                    let failed = 0;
-                    let newGenresAdded = new Set();
+                    let updated = 0, skipped = 0, failed = 0;
+                    const newGenres = new Set();
 
                     for (let i = 0; i < this.films.length; i++) {
                         const film = this.films[i];
-                        const progress = `[${i + 1}/${this.films.length}]`;
+                        this.showSyncStatus(`[${i + 1}/${this.films.length}] ${this.getDisplayTitle(film)}`, '');
 
-                        this.showSyncStatus(`${progress} Processing: ${this.getDisplayTitle(film)}`, '');
+                        const existing = (film.tags || []).filter(t => this.tagCategories.genres.includes(t));
+                        if (existing.length >= 6) { skipped++; continue; }
 
                         try {
-                            // Skip if film already has genre tags
-                            const existingGenres = film.tags ? film.tags.filter(tag =>
-                                this.tagCategories.genres.includes(tag)
-                            ) : [];
-
-                            if (existingGenres.length >= 6) {
-                                console.log(`${progress} Skipping ${this.getDisplayTitle(film)} - already has ${existingGenres.length} genres`);
-                                skipped++;
-                                continue;
-                            }
-
-                            // Search TMDb for this film
-                            const mediaType = film.type === 'tv' ? 'tv' : 'movie';
-                            const searchName = this.getPosterLookupName(film);
-                            const yearParam = film.year ? (mediaType === 'tv' ? `&first_air_date_year=${film.year}` : `&year=${film.year}`) : '';
-                            const searchUrl = `/api/tmdb/search/${mediaType}?api_key=${this.tmdbApiKey}&query=${encodeURIComponent(searchName)}${yearParam}`;
-
-                            const response = await fetch(searchUrl);
-                            const data = await response.json();
-
-                            if (data.results && data.results.length > 0) {
-                                const result = data.results[0];
-
-                                if (result.genre_ids && result.genre_ids.length > 0) {
-                                    const genres = this.getGenresFromIds(result.genre_ids, mediaType);
-
-                                    if (genres.length > 0) {
-                                        // Initialize tags array if it doesn't exist
-                                        if (!film.tags) {
-                                            film.tags = [];
-                                        }
-
-                                        // Add new genres that aren't already present
-                                        let addedToFilm = 0;
-                                        genres.forEach(genre => {
-                                            if (!film.tags.includes(genre)) {
-                                                film.tags.push(genre);
-                                                addedToFilm++;
-                                            }
-
-                                            // Track new genres to add to predefined list
-                                            if (!this.tagCategories.genres.includes(genre)) {
-                                                newGenresAdded.add(genre);
-                                            }
-                                        });
-
-                                        if (addedToFilm > 0) {
-                                            // Sort tags alphabetically
-                                            film.tags.sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
-                                            updated++;
-                                            console.log(`${progress} ✓ Added ${addedToFilm} genre(s) to ${this.getDisplayTitle(film)}: ${genres.join(', ')}`);
-                                        } else {
-                                            skipped++;
-                                        }
-                                    } else {
-                                        console.log(`${progress} No genre names found for ${this.getDisplayTitle(film)}`);
-                                        skipped++;
-                                    }
+                            const data = await this.tmdb(this.tmdbSearchPath(film));
+                            if (!data.results || !data.results.length) {
+                                failed++;
+                            } else {
+                                const genres = this.getGenresFromIds(data.results[0].genre_ids, film.type === 'tv' ? 'tv' : 'movie');
+                                genres.filter(g => !this.tagCategories.genres.includes(g)).forEach(g => newGenres.add(g));
+                                const toAdd = genres.filter(g => !(film.tags || []).includes(g));
+                                if (toAdd.length) {
+                                    film.tags = [...(film.tags || []), ...toAdd]
+                                        .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+                                    updated++;
                                 } else {
-                                    console.log(`${progress} No genres in TMDb for ${this.getDisplayTitle(film)}`);
                                     skipped++;
                                 }
-                            } else {
-                                console.log(`${progress} ✗ Not found on TMDb: ${this.getDisplayTitle(film)}`);
-                                failed++;
                             }
-
-                            // Rate limiting: wait 250ms between requests (4 requests/second, well under TMDb limit)
-                            await new Promise(resolve => setTimeout(resolve, 250));
-
                         } catch (error) {
-                            console.error(`${progress} Error processing ${this.getDisplayTitle(film)}:`, error);
+                            console.error('Genre lookup failed for', this.getDisplayTitle(film), error);
                             failed++;
                         }
+                        await new Promise(resolve => setTimeout(resolve, 250)); // be polite to TMDb
                     }
 
-                    // Add new genres to predefined list
-                    if (newGenresAdded.size > 0) {
-                        newGenresAdded.forEach(genre => {
-                            this.tagCategories.genres.push(genre);
-                        });
-                        this.tagCategories.genres.sort((a, b) => a.localeCompare(b));
+                    if (newGenres.size > 0) {
+                        this.tagCategories.genres = [...this.tagCategories.genres, ...newGenres].sort((a, b) => a.localeCompare(b));
                         await this.saveTagCategory('genres');
                     }
+                    if (updated > 0 && !(await this.saveToGitHub())) return;
 
-                    // Save all changes to GitHub
-                    if (updated > 0) {
-                        await this.saveToGitHub();
-                    }
-
-                    // Show summary
-                    const summary = `Batch Update Complete!\n\n` +
+                    alert(
+                        `Batch update complete!\n\n` +
                         `✓ Updated: ${updated} films\n` +
-                        `→ Skipped: ${skipped} films (already had genres)\n` +
+                        `→ Skipped: ${skipped} films (nothing new to add)\n` +
                         `✗ Failed: ${failed} films (not found on TMDb)\n` +
-                        `🎨 New genres added to collection: ${newGenresAdded.size}`;
-
-                    alert(summary);
-                    this.showSyncStatus(`Batch complete: ${updated} films updated`, 'success');
-                },
-                // Tag formatting
-                formatTag(tag) {
-                    // Preserve original capitalization (as typed)
-                    return tag;
+                        `🎨 New genres added to collection: ${newGenres.size}`
+                    );
                 },
 
-                normalizeTag(tag) {
-                    return tag.trim().toLowerCase();
-                },
 
                 formatColumnName(col) {
                     const c = COLUMNS.find(c => c.key === col);
@@ -3210,6 +2780,7 @@
                 },
 
                 async cyclePosterTag(film) {
+                    if (!this.isAdmin) return;
                     if (!film.tags) film.tags = [];
 
                     const hasFeatured = film.tags.includes('featured-poster');
@@ -3225,14 +2796,13 @@
                         film.tags.push('hide-poster');
                     }
 
-                    await this.saveToGitHub();
-                    this.showSyncStatus('Poster visibility updated', 'success');
+                    if (await this.saveToGitHub()) {
+                        this.showSyncStatus('Poster visibility updated', 'success');
+                    }
                 },
 
                 getTypeLabel(type) {
-                    if (type === 'tv') return 'TV';
-                    if (type === 'movie') return 'Film';
-                    return 'Film';
+                    return type === 'tv' ? 'TV' : 'Film';
                 },
                 getDisplayTitle(film) {
                     if (film.type === 'tv' && film.showName) {
@@ -3293,7 +2863,9 @@
                     const saved = localStorage.getItem('tmdbPosterCache');
                     if (saved) {
                         try {
-                            this.posterCache = JSON.parse(saved);
+                            // Forget old "no poster found" answers so new posters get picked up
+                            this.posterCache = Object.fromEntries(
+                                Object.entries(JSON.parse(saved)).filter(([, url]) => url));
                         } catch (e) {
                             console.error('Failed to load poster cache:', e);
                             this.posterCache = {};
@@ -3307,173 +2879,50 @@
                         console.error('Failed to save poster cache:', e);
                     }
                 },
-                clearPosterCache() {
-                    if (confirm('Clear all cached posters? They will be re-fetched from TMDb as needed.')) {
-                        this.posterCache = {};
-                        localStorage.removeItem('tmdbPosterCache');
-                        this.showSyncStatus('Poster cache cleared', 'success');
-                    }
-                },
                 async loadAllTagCategories() {
-                    for (const category of Object.keys(this.tagCategories)) {
-                        await this.loadTagCategory(category);
-                    }
+                    await Promise.all(Object.keys(this.tagCategories).map(c => this.loadTagCategory(c)));
                 },
                 async loadTagCategory(category) {
-                    if (!this.githubToken) return;
-
                     try {
-                        const url = `/api/github/tags/${category}.json`;
-                        const response = await fetch(url, {
-                            headers: {
-                                'Authorization': `token ${this.githubToken}`,
-                                'Accept': 'application/vnd.github.v3+json'
-                            }
-                        });
-
-                        if (response.ok) {
-                            const data = await response.json();
-                            this.tagCategoryShas[category] = data.sha;
-                            const content = this.fromB64(data.content);
-                            this.tagCategories[category] = JSON.parse(content);
-                        } else if (response.status === 404) {
-                            this.tagCategories[category] = [];
-                        }
+                        const file = await this.readDataFile(`tags/${category}.json`);
+                        this.tagCategoryShas[category] = file ? file.sha : null;
+                        this.tagCategories[category] = file ? file.data : [];
                     } catch (error) {
-                        console.error(`Error loading ${category} tags from GitHub:`, error);
-                        this.tagCategories[category] = [];
+                        console.error(`Error loading ${category} tags:`, error);
                     }
                 },
                 async saveTagCategory(category) {
-                    if (!this.githubToken) return;
-
                     try {
-                        const content = this.toB64(JSON.stringify(this.tagCategories[category], null, 2));
-                        const url = `/api/github/tags/${category}.json`;
-
-                        const body = {
-                            message: `Update ${category} tags: ${new Date().toLocaleString()}`,
-                            content: content
-                        };
-
-                        if (this.tagCategoryShas[category]) {
-                            body.sha = this.tagCategoryShas[category];
-                        }
-
-                        const response = await fetch(url, {
-                            method: 'PUT',
-                            headers: {
-                                'Authorization': `token ${this.githubToken}`,
-                                'Accept': 'application/vnd.github.v3+json',
-                                'Content-Type': 'application/json'
-                            },
-                            body: JSON.stringify(body)
-                        });
-
-                        if (response.ok) {
-                            const data = await response.json();
-                            this.tagCategoryShas[category] = data.content.sha;
-                        }
+                        const res = await this.writeDataFile(`tags/${category}.json`, this.tagCategories[category],
+                            this.tagCategoryShas[category], `Update ${category} tags`);
+                        const body = await res.json().catch(() => ({}));
+                        if (!res.ok) throw new Error(this.explainGitHubError(res.status, body));
+                        this.tagCategoryShas[category] = body.content.sha;
+                        return true;
                     } catch (error) {
-                        console.error(`Error saving ${category} tags to GitHub:`, error);
+                        console.error(`Error saving ${category} tags:`, error);
+                        this.showSyncStatus(`✗ ${category} tags NOT saved — ${error.message}`, 'error');
+                        return false;
                     }
                 },
-                addPredefinedTag(category) {
+                async addPredefinedTag(category) {
                     const tag = this.newTagInputs[category].trim();
                     if (tag && !this.tagCategories[category].includes(tag)) {
                         this.tagCategories[category].push(tag);
                         this.tagCategories[category].sort((a, b) => a.localeCompare(b));
-                        this.saveTagCategory(category);
                         this.newTagInputs[category] = '';
-                        this.showSyncStatus(`${category} tag added`, 'success');
+                        if (await this.saveTagCategory(category)) this.showSyncStatus(`${category} tag added`, 'success');
                     }
                 },
-                removePredefinedTag(category, tag) {
+                async removePredefinedTag(category, tag) {
                     if (confirm(`Remove "${tag}" from ${category} tags?`)) {
                         this.tagCategories[category] = this.tagCategories[category].filter(t => t !== tag);
-                        this.saveTagCategory(category);
-                        this.showSyncStatus('Tag removed', 'success');
-                    }
-                },
-                async loadDirectorsFromGitHub() {
-                    if (!this.githubToken) return;
-
-                    try {
-                        const url = `/api/github/${this.githubDirectorsFile}`;
-                        const response = await fetch(url, {
-                            headers: {
-                                'Authorization': `token ${this.githubToken}`,
-                                'Accept': 'application/vnd.github.v3+json'
-                            }
-                        });
-
-                        if (response.ok) {
-                            const data = await response.json();
-                            this.directorsSha = data.sha;
-                            const content = this.fromB64(data.content);
-                            this.predefinedDirectors = JSON.parse(content);
-                        } else if (response.status === 404) {
-                            this.predefinedDirectors = [];
-                        }
-                    } catch (error) {
-                        console.error('Error loading directors from GitHub:', error);
-                        this.predefinedDirectors = [];
-                    }
-                },
-                async saveDirectorsToGitHub() {
-                    if (!this.githubToken) return;
-
-                    try {
-                        const content = this.toB64(JSON.stringify(this.predefinedDirectors, null, 2));
-                        const url = `/api/github/${this.githubDirectorsFile}`;
-
-                        const body = {
-                            message: `Update directors: ${new Date().toLocaleString()}`,
-                            content: content
-                        };
-
-                        if (this.directorsSha) {
-                            body.sha = this.directorsSha;
-                        }
-
-                        const response = await fetch(url, {
-                            method: 'PUT',
-                            headers: {
-                                'Authorization': `token ${this.githubToken}`,
-                                'Accept': 'application/vnd.github.v3+json',
-                                'Content-Type': 'application/json'
-                            },
-                            body: JSON.stringify(body)
-                        });
-
-                        if (response.ok) {
-                            const data = await response.json();
-                            this.directorsSha = data.content.sha;
-                        }
-                    } catch (error) {
-                        console.error('Error saving directors to GitHub:', error);
-                    }
-                },
-                addPredefinedDirector() {
-                    const director = this.newDirectorInput.trim();
-                    if (director && !this.predefinedDirectors.includes(director)) {
-                        this.predefinedDirectors.push(director);
-                        this.predefinedDirectors.sort((a, b) => a.localeCompare(b));
-                        this.saveDirectorsToGitHub();
-                        this.newDirectorInput = '';
-                        this.showSyncStatus('Director added', 'success');
-                    }
-                },
-                removePredefinedDirector(director) {
-                    if (confirm(`Remove "${director}" from predefined directors?`)) {
-                        this.predefinedDirectors = this.predefinedDirectors.filter(d => d !== director);
-                        this.saveDirectorsToGitHub();
-                        this.showSyncStatus('Director removed', 'success');
+                        if (await this.saveTagCategory(category)) this.showSyncStatus('Tag removed', 'success');
                     }
                 },
                 startPosterRotation() {
                     this.stopPosterRotation();
-                    if (this.autoRotateEnabled && this.tmdbApiKey && this.uniquePostercandidates.length >= 2) {
+                    if (this.autoRotateEnabled && this.signedIn && this.uniquePostercandidates.length >= 2) {
                         this.posterRotateInterval = setInterval(() => {
                             this.loadTwoRandomPosters();
                         }, this.rotationInterval * 1000);
@@ -3491,47 +2940,25 @@
                         this.startPosterRotation();
                     }
                 },
-                getShowtimeText(poster) {
-                    if (!poster || !poster.title) return '—';
-
-                    const film = poster.filmRef || this.films.find(f => this.getDisplayTitle(f) === poster.title);
-                    if (!film || !film.duration) return '—';
-
+                // Minutes until this poster's film should start, or null if there's no showtime
+                minutesUntilStart(poster) {
+                    const film = poster && poster.filmRef;
+                    if (!film || !film.duration) return null;
                     const startTime = this.getStartTimeAsDate(film.duration);
-                    if (!startTime) return '—';
-
-                    const now = this.currentTime;
-                    const diffMs = startTime - now;
-                    const diffMins = Math.round(diffMs / 60000);
-
-                    if (diffMins < -30) {
-                        return 'SOLD OUT';
-                    } else if (diffMins < 0) {
-                        return `Started ${Math.abs(diffMins)} min ago`;
-                    } else if (diffMins === 0) {
-                        return 'Starting now!';
-                    } else {
-                        return `Starting in ${this.formatDuration(diffMins)}`;
-                    }
+                    return startTime ? Math.round((startTime - this.currentTime) / 60000) : null;
+                },
+                getShowtimeText(poster) {
+                    const mins = this.minutesUntilStart(poster);
+                    if (mins === null) return '—';
+                    if (mins < -30) return 'SOLD OUT';
+                    if (mins < 0) return `Started ${Math.abs(mins)} min ago`;
+                    if (mins === 0) return 'Starting now!';
+                    return `Starting in ${this.formatDuration(mins)}`;
                 },
                 getShowtimeClass(poster) {
-                    if (!poster || !poster.title) return 'no-showtime';
-
-                    const film = poster.filmRef || this.films.find(f => this.getDisplayTitle(f) === poster.title);
-                    if (!film || !film.duration) return 'no-showtime';
-
-                    const startTime = this.getStartTimeAsDate(film.duration);
-                    if (!startTime) return 'no-showtime';
-
-                    const now = this.currentTime;
-                    const diffMs = startTime - now;
-                    const diffMins = Math.round(diffMs / 60000);
-
-                    if (diffMins < -30) {
-                        return 'sold-out';
-                    } else {
-                        return '';
-                    }
+                    const mins = this.minutesUntilStart(poster);
+                    if (mins === null) return 'no-showtime';
+                    return mins < -30 ? 'sold-out' : '';
                 },
                 getStartTimeAsDate(duration) {
                     const [hours, minutes] = this.currentTargetEndTime.split(':').map(Number);
@@ -3567,29 +2994,23 @@
                 updateCurrentTime() {
                     this.currentTime = new Date();
                 },
-                async loadToken() {
-                    // Asks the server whether this device is signed in.
-                    // 'session' is only a placeholder so the existing "if (!this.githubToken)"
-                    // checks pass. The real tokens never reach the browser.
+                // Asks the server whether this device is signed in, and as whom
+                async checkSession() {
                     try {
                         const res = await fetch('/api/auth/me');
-                        if (res.ok) {
-                            const { role } = await res.json();
-                            this.role = role;
-                            this.githubToken = 'session';
-                            this.tmdbApiKey = 'session';
-                            this.tokenSaved = true;
-                            localStorage.removeItem('githubToken'); // remove old real tokens from this device
-                            localStorage.removeItem('tmdbApiKey');
-                        }
+                        this.role = res.ok ? (await res.json()).role : '';
                     } catch (e) {
                         console.error('Session check failed:', e);
                     }
+                    this.sessionChecked = true;
                 },
-                async saveToken() {
-                    const password = this.tokenInput.trim();
+                async loadEverything() {
+                    await Promise.all([this.loadFromGitHub(), this.loadAllTagCategories()]);
+                },
+                async signIn() {
+                    const password = this.passwordInput.trim();
                     if (!password) return;
-                    this.tokenInput = '';
+                    this.passwordInput = '';
                     let res, data = {};
                     try {
                         res = await fetch('/api/auth/login', {
@@ -3606,243 +3027,115 @@
                         this.showSyncStatus(`Sign-in failed (${res.status}): ${data.error || 'no details'}`, 'error');
                         return;
                     }
-                    await this.loadToken();
-                    this.showSyncStatus(this.role === 'admin' ? 'Signed in (can edit)' : 'Signed in', 'success');
-                    await this.loadFromGitHub();
-                    await this.loadAllTagCategories();
-                    await this.loadDirectorsFromGitHub();
-                    await this.loadGenreMappings();
+                    this.role = data.role;
+                    this.currentView = 'log';
+                    this.showSyncStatus(this.isAdmin ? 'Signed in (can edit)' : 'Signed in', 'success');
+                    await this.loadEverything();
                 },
-                async clearToken() {
+                async signOut() {
                     if (!confirm('Sign out on this device?')) return;
                     await fetch('/api/auth/logout', { method: 'POST' });
-                    this.githubToken = '';
-                    this.tmdbApiKey = '';
-                    this.tokenSaved = false;
                     this.role = '';
                     this.films = [];
+                    this.logLoaded = false;
                     this.leftPoster = null;
                     this.rightPoster = null;
                     this.stopPosterRotation();
                     this.showSyncStatus('Signed out', 'success');
                 },
-                loadTmdbKey() {
-                    const saved = localStorage.getItem('tmdbApiKey');
-                    if (saved) {
-                        this.tmdbApiKey = saved;
-                    }
-                },
-                saveTmdbKey() {
-                    if (this.tmdbKeyInput.trim()) {
-                        this.tmdbApiKey = this.tmdbKeyInput.trim();
-                        localStorage.setItem('tmdbApiKey', this.tmdbApiKey);
-                        this.tmdbKeyInput = '';
-                        this.showSyncStatus('TMDb API key saved!', 'success');
-                        this.loadTwoRandomPosters();
-                        this.startPosterRotation();
-                    }
-                },
-                clearTmdbKey() {
-                    if (confirm('Clear TMDb API key?')) {
-                        this.tmdbApiKey = '';
-                        localStorage.removeItem('tmdbApiKey');
-                        this.leftPoster = null;
-                        this.rightPoster = null;
-                        this.stopPosterRotation();
-                        this.showSyncStatus('TMDb API key cleared', 'success');
-                    }
-                },
                 async loadPosterForFilm(film) {
-                    if (!this.tmdbApiKey) return null;
-
                     const cacheKey = this.getCacheKey(film);
-
-                    if (this.posterCache[cacheKey]) {
-                        return {
-                            title: this.getDisplayTitle(film),
-                            year: film.year,
-                            director: film.director,
-                            poster: this.posterCache[cacheKey],
-                            filmRef: film
-                        };
-                    }
-
-                    try {
-                        const mediaType = film.type === 'tv' ? 'tv' : 'movie';
-                        const searchName = this.getPosterLookupName(film);
-                        const yearParam = film.year ? (mediaType === 'tv' ? `&first_air_date_year=${film.year}` : `&year=${film.year}`) : '';
-                        const searchUrl = `/api/tmdb/search/${mediaType}?api_key=${this.tmdbApiKey}&query=${encodeURIComponent(searchName)}${yearParam}`;
-
-                        const response = await fetch(searchUrl);
-                        const data = await response.json();
-
-                        if (data.results && data.results.length > 0) {
-                            const result = data.results[0];
-                            const posterUrl = result.poster_path ? `https://image.tmdb.org/t/p/w500${result.poster_path}` : null;
-
-                            this.posterCache[cacheKey] = posterUrl;
+                    if (!this.posterCache[cacheKey]) {
+                        try {
+                            const data = await this.tmdb(this.tmdbSearchPath(film));
+                            const path = data.results && data.results.length ? data.results[0].poster_path : null;
+                            this.posterCache[cacheKey] = path ? `https://image.tmdb.org/t/p/w500${path}` : null;
                             this.savePosterCache();
-
-                            return {
-                                title: this.getDisplayTitle(film),
-                                year: film.year,
-                                director: film.director,
-                                poster: posterUrl,
-                                filmRef: film
-                            };
+                        } catch (error) {
+                            console.error('Error fetching poster:', error);
                         }
-                    } catch (error) {
-                        console.error('Error fetching poster:', error);
                     }
-
-                    this.posterCache[cacheKey] = null;
-                    this.savePosterCache();
-
                     return {
                         title: this.getDisplayTitle(film),
                         year: film.year,
                         director: film.director,
-                        poster: null,
+                        poster: this.posterCache[cacheKey] || null,
                         filmRef: film
                     };
                 },
                 async loadTwoRandomPosters() {
-                    if (!this.tmdbApiKey || this.uniquePostercandidates.length < 2) return;
+                    const candidates = this.uniquePostercandidates;
+                    if (!this.signedIn || candidates.length < 2) return;
 
-                    const weightedItems = [];
-                    this.uniquePostercandidates.forEach(item => {
-                        const weight = this.hasTag(item, 'featured-poster') ? 3 : 1;
-                        for (let i = 0; i < weight; i++) {
-                            weightedItems.push(item);
-                        }
-                    });
+                    // Featured films get three tickets in the draw, everything else gets one
+                    const draw = pool => {
+                        const tickets = pool.flatMap(f => Array(this.hasTag(f, 'featured-poster') ? 3 : 1).fill(f));
+                        return tickets[Math.floor(Math.random() * tickets.length)];
+                    };
+                    // A TV show is one candidate; show a random episode of it
+                    const pickEpisode = film => {
+                        if (film.type !== 'tv' || !film.showName) return film;
+                        const episodes = this.availableFilmsForPosters.filter(f => f.type === 'tv' && f.showName === film.showName);
+                        return episodes[Math.floor(Math.random() * episodes.length)];
+                    };
 
-                    const shuffled = [...weightedItems].sort(() => 0.5 - Math.random());
-
-                    let candidate1 = shuffled[0];
-                    if (candidate1.type === 'tv' && candidate1.showName) {
-                        const episodes = this.availableFilmsForPosters.filter(f =>
-                            f.type === 'tv' && f.showName === candidate1.showName
-                        );
-                        candidate1 = episodes[Math.floor(Math.random() * episodes.length)];
-                    }
-
-                    let candidate2 = shuffled[1];
-                    if (candidate2.type === 'tv' && candidate2.showName) {
-                        const episodes = this.availableFilmsForPosters.filter(f =>
-                            f.type === 'tv' && f.showName === candidate2.showName
-                        );
-                        candidate2 = episodes[Math.floor(Math.random() * episodes.length)];
-                    }
-
-                    this.leftPoster = await this.loadPosterForFilm(candidate1);
-                    this.rightPoster = await this.loadPosterForFilm(candidate2);
-                },
-                handleLeftPosterError() {
-                    if (this.leftPoster) {
-                        this.leftPoster.poster = null;
-                    }
-                },
-                handleRightPosterError() {
-                    if (this.rightPoster) {
-                        this.rightPoster.poster = null;
-                    }
+                    const first = draw(candidates);
+                    const second = draw(candidates.filter(f => f !== first));
+                    [this.leftPoster, this.rightPoster] = await Promise.all(
+                        [first, second].map(f => this.loadPosterForFilm(pickEpisode(f))));
                 },
                 async loadFromGitHub() {
-                    if (!this.githubToken) return;
-
                     this.loading = true;
+                    this.logLoaded = false;
                     try {
-                        const url = `/api/github/${this.githubFile}`;
-                        const response = await fetch(url, {
-                            headers: {
-                                'Authorization': `token ${this.githubToken}`,
-                                'Accept': 'application/vnd.github.v3+json'
+                        const file = await this.readDataFile(FILMS_FILE);
+                        const films = file ? file.data : [];
+                        films.forEach(f => {
+                            // Tidy up records from older versions of the site
+                            if (f.date && !f.dateAdded) {
+                                f.dateAdded = f.date;
+                                delete f.date;
                             }
+                            if (!f.type) f.type = 'movie';
+                            if (f.type === 'tv' && f.showName && !f.film) f.film = this.getDisplayTitle(f);
                         });
-
-                        if (response.ok) {
-                            const data = await response.json();
-                            this.fileSha = data.sha;
-                            const content = this.fromB64(data.content);
-                            this.films = JSON.parse(content);
-
-                            this.films.forEach(f => {
-                                if (f.date && !f.dateAdded) {
-                                    f.dateAdded = f.date;
-                                    delete f.date;
-                                }
-                                if (!f.type) {
-                                    f.type = 'movie';
-                                }
-                                if (f.type === 'tv' && f.showName && !f.film) {
-                                    f.film = this.getDisplayTitle(f);
-                                }
-                            });
-
-                            this.loadTwoRandomPosters();
-                            this.startPosterRotation();
-                        } else if (response.status === 404) {
-                            this.films = [];
-                        } else {
-                            throw new Error(`GitHub API error: ${response.status}`);
-                        }
+                        this.films = films;
+                        this.fileSha = file ? file.sha : null;
+                        this.logLoaded = true;
+                        this.loadTwoRandomPosters();
+                        this.startPosterRotation();
                     } catch (error) {
-                        console.error('Error loading from GitHub:', error);
-                        this.showSyncStatus('Failed to load from GitHub. Check your token.', 'error');
+                        console.error('Error loading the film log:', error);
                         this.films = [];
+                        this.showSyncStatus('Could not load the film log. ' + error.message, 'error');
                     } finally {
                         this.loading = false;
                     }
                 },
                 async saveToGitHub(isRetry = false) {
-                    if (!this.githubToken) {
-                        this.showSyncStatus('No token configured', 'error');
-                        return false;
-                    }
-                    const url = `/api/github/${this.githubFile}`;
-                    const headers = {
-                        'Authorization': `token ${this.githubToken}`,
-                        'Accept': 'application/vnd.github.v3+json',
-                        'Content-Type': 'application/json'
-                    };
                     try {
+                        // Without this, saving after a failed load would replace the whole log with an empty one
+                        if (!this.logLoaded) throw new Error('The film log never finished loading. Reload the page first.');
+
                         this.showSyncStatus('Syncing to GitHub...', '');
-                        const body = {
-                            message: `Update films: ${new Date().toLocaleString()}`,
-                            content: this.toB64(JSON.stringify(this.films, null, 2))
-                        };
-                        if (this.fileSha) body.sha = this.fileSha;
+                        const res = await this.writeDataFile(FILMS_FILE, this.films, this.fileSha, 'Update films');
+                        const body = await res.json().catch(() => ({}));
 
-                        const response = await fetch(url, { method: 'PUT', headers, body: JSON.stringify(body) });
-
-                        if (response.ok) {
-                            const data = await response.json();
-                            this.fileSha = data.content.sha;
-                            this.lastTinkered = new Date().toLocaleString();
+                        if (res.ok) {
+                            this.fileSha = body.content.sha;
                             this.showSyncStatus('✓ Synced to GitHub', 'success');
                             return true;
                         }
 
                         // Stale file version (edited elsewhere): grab the current sha and try once more
-                        if ((response.status === 409 || response.status === 422) && !isRetry) {
-                            const latest = await fetch(url, { headers });
-                            if (latest.ok) {
-                                this.fileSha = (await latest.json()).sha;
+                        if ((res.status === 409 || res.status === 422) && !isRetry) {
+                            const latest = await this.readDataFile(FILMS_FILE);
+                            if (latest) {
+                                this.fileSha = latest.sha;
                                 return await this.saveToGitHub(true);
                             }
                         }
-
-                        let detail = '';
-                        try { detail = (await response.json()).message || ''; } catch (e) {}
-                        const hints = {
-                            401: 'Your GitHub token is invalid or has EXPIRED. Make a new one and paste it in Settings.',
-                            403: 'Your token can read but not write. It needs Contents: Read and write on family-groovy-night-data.',
-                            404: 'Token can\'t see the family-groovy-night-data repo (wrong repo access on the token).',
-                            409: 'File changed elsewhere. Reload the page and try again.',
-                            422: 'File version mismatch. Reload the page and try again.'
-                        };
-                        throw new Error(`GitHub ${response.status}: ${hints[response.status] || detail}`);
+                        throw new Error(this.explainGitHubError(res.status, body));
                     } catch (error) {
                         console.error('Error saving to GitHub:', error);
                         this.showSyncStatus('✗ NOT saved — ' + error.message, 'error');
@@ -3858,14 +3151,6 @@
                         this._syncTimer = setTimeout(() => {
                             this.syncStatus = '';
                         }, 3000);
-                    }
-                },
-                toggleTag(tag) {
-                    const index = this.selectedTags.indexOf(tag);
-                    if (index > -1) {
-                        this.selectedTags.splice(index, 1);
-                    } else {
-                        this.selectedTags.push(tag);
                     }
                 },
                 toggleFormTag(tag) {
@@ -3891,6 +3176,7 @@
                     return '';
                 },
                 calculateStartTime(duration) {
+                    if (!parseInt(duration)) return 'N/A';
                     const [hours, minutes] = this.currentTargetEndTime.split(':').map(Number);
                     const endTimeMinutes = hours * 60 + minutes;
                     const startTimeMinutes = endTimeMinutes - parseInt(duration);
@@ -3923,17 +3209,9 @@
                         this.getDisplayTitle(f),
                         f.year || '-',
                         f.director || '-',
-                        `${f.duration} min`,
-                        f.platformLink ? '📺' : '',
-                        // HERE!!
-                        f.platformLink_0m3u8 ? '📺0m' : '',
-                        f.platformLink_0480p ? '📺04' : '',
-                        f.platformLink_0720p ? '📺07' : '',
-                        f.platformLink_1080p ? '📺10' : '',
-                        f.platformLink_GoogleDrive ? '📺g' : '',
-                        f.platformLink_iTunes ? '📺i' : '',
-                        f.platformLink_AmazonPrime ? '📺a' : '',
-                        f.podcastLink ? '🎧' : '',
+                        f.duration ? `${f.duration} min` : '-',
+                        LINK_COLUMNS.some(c => c.field !== 'podcastLink' && f[c.field]) ? 'Yes' : '',
+                        f.podcastLink ? 'Yes' : '',
                         this.formatDate(f.dateAdded),
                         f.tags ? f.tags.join(', ') : '',
                         this.calculateStartTime(f.duration)
@@ -3941,7 +3219,7 @@
 
                     doc.autoTable({
                         startY: 28,
-                        head: [['#', 'Type', 'Title', 'Year', 'Director', 'Duration', '📺', '🎧', 'Added', 'Tags', 'Start']],
+                        head: [['#', 'Type', 'Title', 'Year', 'Director', 'Duration', 'Link', 'Pod', 'Added', 'Tags', 'Start']],
                         body: tableData,
                         styles: {
                             fontSize: 7,
@@ -3970,64 +3248,30 @@
 
                     doc.save(`family-groovy-night-${new Date().toISOString().split('T')[0]}.pdf`);
                 },
-                openAddModal() {
-                    this.editingFilm = null;
-                    this.selectedFormTags = [];
-                    this.filmForm = {
-                        type: 'movie',
-                        film: '',
-                        showName: '',
-                        season: null,
-                        episode: null,
-                        episodeTitle: '',
-                        year: '',
-                        director: '',
-                        link: '',
-                        duration: null,
-                        platformLink: '',
-                        // HERE!!
-                        platformLink_0m3u8: '',
-                        platformLink_0480p: '',
-                        platformLink_0720p: '',
-                        platformLink_1080p: '',
-                        platformLink_GoogleDrive: '',
-                        platformLink_iTunes: '',
-                        platformLink_AmazonPrime: '',
-                        podcastLink: '',
-                        dateAdded: this.getTodayDate(),
-                        tagsInput: '',
-                        ...this.detailFormValues(null)
-                    };
-                    this.showFilmModal = true;
-                },
-                openEditModal(film) {
-                    this.editingFilm = film;
-                    this.selectedFormTags = film.tags ? [...film.tags] : [];
-                    this.filmForm = {
-                        type: film.type || 'movie',
-                        film: film.film || '',
-                        showName: film.showName || '',
-                        season: film.season || null,
-                        episode: film.episode || null,
-                        episodeTitle: film.episodeTitle || '',
-                        year: film.year || '',
-                        director: film.director || '',
-                        link: film.link || '',
-                        duration: film.duration,
-                        platformLink: film.platformLink || '',
-                        // HERE!!
-                        platformLink_0m3u8: film.platformLink_0m3u8 || '',
-                        platformLink_0480p: film.platformLink_0480p || '',
-                        platformLink_0720p: film.platformLink_0720p || '',
-                        platformLink_1080p: film.platformLink_1080p || '',
-                        platformLink_GoogleDrive: film.platformLink_GoogleDrive || '',
-                        platformLink_iTunes: film.platformLink_iTunes || '',
-                        platformLink_AmazonPrime: film.platformLink_AmazonPrime || '',
-                        podcastLink: film.podcastLink || '',
-                        dateAdded: film.dateAdded || this.getTodayDate(),
+                // The add/edit form's fields: blank for a new title, filled in for an existing one
+                blankOrFilledForm(film) {
+                    const f = film || {};
+                    return {
+                        type: f.type || 'movie',
+                        film: f.film || '',
+                        showName: f.showName || '',
+                        season: f.season || null,
+                        episode: f.episode || null,
+                        episodeTitle: f.episodeTitle || '',
+                        year: f.year || '',
+                        director: f.director || '',
+                        link: f.link || '',
+                        duration: f.duration || null,
+                        podcastLink: f.podcastLink || '',
+                        dateAdded: f.dateAdded || this.getTodayDate(),
                         tagsInput: '',
                         ...this.detailFormValues(film)
                     };
+                },
+                openFilmModal(film = null) {
+                    this.editingFilm = film;
+                    this.selectedFormTags = film && film.tags ? [...film.tags] : [];
+                    this.filmForm = this.blankOrFilledForm(film);
                     this.showFilmModal = true;
                 },
                 closeFilmModal() {
@@ -4054,93 +3298,35 @@
                         .map(t => t.trim())
                         .filter(t => t.length > 0);
 
-                    // Auto-add director
-                    if (this.filmForm.director && !this.predefinedDirectors.includes(this.filmForm.director)) {
-                        this.predefinedDirectors.push(this.filmForm.director);
-                        this.predefinedDirectors.sort((a, b) => a.localeCompare(b));
-                        await this.saveDirectorsToGitHub();
-                    }
-
                     const allTags = [...new Set([...this.selectedFormTags, ...newTags])].sort((a, b) =>
                         a.toLowerCase().localeCompare(b.toLowerCase())
                     );
 
-                    let displayTitle;
-                    if (this.filmForm.type === 'tv') {
-                        displayTitle = `${this.filmForm.showName} S${this.filmForm.season}E${this.filmForm.episode}`;
-                        if (this.filmForm.episodeTitle) {
-                            displayTitle += `: ${this.filmForm.episodeTitle}`;
-                        }
-                    } else {
-                        displayTitle = this.filmForm.film;
-                    }
+                    const form = this.filmForm;
+                    const isTv = form.type === 'tv';
+                    const fields = {
+                        type: form.type,
+                        film: isTv ? this.getDisplayTitle(form) : form.film,
+                        // undefined fields are left out of films.json
+                        showName: isTv ? form.showName : undefined,
+                        season: isTv ? form.season : undefined,
+                        episode: isTv ? form.episode : undefined,
+                        episodeTitle: isTv ? form.episodeTitle : undefined,
+                        year: form.year ? parseInt(form.year) : null,
+                        director: form.director,
+                        link: form.link,
+                        duration: form.duration,
+                        podcastLink: form.podcastLink,
+                        tags: allTags,
+                        ...this.detailValuesFromForm()
+                    };
 
                     if (this.editingFilm) {
+                        // Anything the form doesn't show (streaming links, date added) is kept as it was
                         const index = this.films.findIndex(f => f.line === this.editingFilm.line);
-                        if (index !== -1) {
-                            this.films[index] = {
-                                ...this.films[index],
-                                type: this.filmForm.type,
-                                film: displayTitle,
-                                showName: this.filmForm.type === 'tv' ? this.filmForm.showName : undefined,
-                                season: this.filmForm.type === 'tv' ? this.filmForm.season : undefined,
-                                episode: this.filmForm.type === 'tv' ? this.filmForm.episode : undefined,
-                                episodeTitle: this.filmForm.type === 'tv' ? this.filmForm.episodeTitle : undefined,
-                                year: this.filmForm.year ? parseInt(this.filmForm.year) : null,
-                                director: this.filmForm.director,
-                                link: this.filmForm.link,
-                                duration: this.filmForm.duration,
-                                platformLink: this.filmForm.platformLink,
-                                // HERE!!
-                                platformLink_0m3u8: this.filmForm.platformLink_0m3u8,
-                                platformLink_0480p: this.filmForm.platformLink_0480p,
-                                platformLink_0720p: this.filmForm.platformLink_0720p,
-                                platformLink_1080p: this.filmForm.platformLink_1080p,
-                                platformLink_GoogleDrive: this.filmForm.platformLink_GoogleDrive,
-                                platformLink_iTunes: this.filmForm.platformLink_iTunes,
-                                platformLink_AmazonPrime: this.filmForm.platformLink_AmazonPrime,
-                                podcastLink: this.filmForm.podcastLink,
-                                dateAdded: this.films[index].dateAdded,
-                                tags: allTags,
-                                ...this.detailValuesFromForm()
-                            };
-                        }
+                        if (index !== -1) this.films[index] = { ...this.films[index], ...fields };
                     } else {
-                        const nextLine = this.films.length > 0
-                            ? Math.max(...this.films.map(f => f.line)) + 1
-                            : 1;
-
-                        const newFilm = {
-                            line: nextLine,
-                            type: this.filmForm.type,
-                            film: displayTitle,
-                            year: this.filmForm.year ? parseInt(this.filmForm.year) : null,
-                            director: this.filmForm.director,
-                            link: this.filmForm.link,
-                            duration: this.filmForm.duration,
-                            platformLink: this.filmForm.platformLink,
-                            // HERE!!
-                            platformLink_0m3u8: this.filmForm.platformLink_0m3u8,
-                            platformLink_0480p: this.filmForm.platformLink_0480p,
-                            platformLink_0720p: this.filmForm.platformLink_0720p,
-                            platformLink_1080p: this.filmForm.platformLink_1080p,
-                            platformLink_GoogleDrive: this.filmForm.platformLink_GoogleDrive,
-                            platformLink_iTunes: this.filmForm.platformLink_iTunes,
-                            platformLink_AmazonPrime: this.filmForm.platformLink_AmazonPrime,
-                            podcastLink: this.filmForm.podcastLink,
-                            dateAdded: this.getTodayDate(),
-                            tags: allTags,
-                            ...this.detailValuesFromForm()
-                        };
-
-                        if (this.filmForm.type === 'tv') {
-                            newFilm.showName = this.filmForm.showName;
-                            newFilm.season = this.filmForm.season;
-                            newFilm.episode = this.filmForm.episode;
-                            newFilm.episodeTitle = this.filmForm.episodeTitle;
-                        }
-
-                        this.films.push(newFilm);
+                        this.films.push({ line: this.nextLine(), ...fields, dateAdded: this.getTodayDate() });
                     }
 
                     const saved = await this.saveToGitHub();
@@ -4153,14 +3339,14 @@
                     }
                     return saved;
                 },
+                nextLine() {
+                    return Math.max(0, ...this.films.map(f => f.line)) + 1;
+                },
                 async deleteFilm(line) {
                     if (confirm('Delete this title?')) {
                         this.films = this.films.filter(f => f.line !== line);
                         await this.saveToGitHub();
                     }
-                },
-                clearSearch() {
-                    this.searchQuery = '';
                 },
                 formatDate(date) {
                     if (!date) return '-';
@@ -4177,22 +3363,20 @@
                         autoRotateEnabled: this.autoRotateEnabled,
                         rotationInterval: this.rotationInterval,
                         filterSoldOutPosters: this.filterSoldOutPosters,
-                        tagsExpanded: this.tagsExpanded,
                         visibleColumns: this.visibleColumns,
-                         currentLibrary: this.currentLibrary
+                        currentLibrary: this.currentLibrary
                     }));
                 },
                 loadSettings() {
                     const saved = localStorage.getItem('filmLogSettings');
                     if (saved) {
                         const settings = JSON.parse(saved);
-                        this.schoolNightEndTime = settings.schoolNightEndTime || '20:00';
-                        this.weekendNightEndTime = settings.weekendNightEndTime || '22:00';
+                        this.schoolNightEndTime = settings.schoolNightEndTime || this.schoolNightEndTime;
+                        this.weekendNightEndTime = settings.weekendNightEndTime || this.weekendNightEndTime;
                         this.autoRotateEnabled = settings.autoRotateEnabled !== undefined ? settings.autoRotateEnabled : true;
                         this.rotationInterval = settings.rotationInterval || 30;
                         this.filterSoldOutPosters = settings.filterSoldOutPosters !== undefined ? settings.filterSoldOutPosters : true;
-                        this.tagsExpanded = settings.tagsExpanded !== undefined ? settings.tagsExpanded : false;
-                         this.currentLibrary = settings.currentLibrary || 'all';
+                        this.currentLibrary = settings.currentLibrary || 'all';
                         if (settings.visibleColumns) {
                             // Merge: new columns get their defaults, removed columns are dropped
                             const merged = defaultVisibility();
@@ -4213,6 +3397,14 @@
                     link.click();
                     URL.revokeObjectURL(url);
                 },
+                async addImportedFilms(imported) {
+                    const before = this.films;
+                    this.films = [...before, ...imported];
+                    if (!(await this.saveToGitHub())) {
+                        this.films = before;
+                        throw new Error('the log could not be saved, so nothing was added');
+                    }
+                },
                 async handleJSONImport(event) {
                     const file = event.target.files[0];
                     if (!file) return;
@@ -4225,9 +3417,9 @@
                                 throw new Error('Invalid format: expected an array');
                             }
 
-                            const maxLine = this.films.length > 0 ? Math.max(...this.films.map(f => f.line)) : 0;
+                            const firstLine = this.nextLine();
                             imported.forEach((film, index) => {
-                                film.line = maxLine + index + 1;
+                                film.line = firstLine + index;
                                 if (!film.dateAdded) {
                                     film.dateAdded = this.getTodayDate();
                                 }
@@ -4236,8 +3428,7 @@
                                 }
                             });
 
-                            this.films = [...this.films, ...imported];
-                            await this.saveToGitHub();
+                            await this.addImportedFilms(imported);
 
                             this.importMessage = `Successfully imported ${imported.length} titles!`;
                             this.importSuccess = true;
@@ -4250,6 +3441,24 @@
                     };
                     reader.readAsText(file);
                 },
+                // Splits CSV text into rows of cells. Handles quoted cells, blank cells and "" inside quotes.
+                parseCSV(text) {
+                    const rows = [[]];
+                    let cell = '', quoted = false;
+                    for (let i = 0; i < text.length; i++) {
+                        const ch = text[i];
+                        if (quoted) {
+                            if (ch !== '"') cell += ch;
+                            else if (text[i + 1] === '"') { cell += '"'; i++; }
+                            else quoted = false;
+                        } else if (ch === '"') quoted = true;
+                        else if (ch === ',') { rows[rows.length - 1].push(cell.trim()); cell = ''; }
+                        else if (ch === '\n') { rows[rows.length - 1].push(cell.trim()); cell = ''; rows.push([]); }
+                        else cell += ch;
+                    }
+                    rows[rows.length - 1].push(cell.trim());
+                    return rows.filter(r => r.some(c => c !== ''));
+                },
                 async handleCSVImport(event) {
                     const file = event.target.files[0];
                     if (!file) return;
@@ -4257,68 +3466,32 @@
                     const reader = new FileReader();
                     reader.onload = async (e) => {
                         try {
-                            const csv = e.target.result;
-                            const lines = csv.split('\n').filter(line => line.trim());
-                            const dataLines = lines.slice(1);
+                            const [header, ...rows] = this.parseCSV(e.target.result.replace(/^\uFEFF/, ''));
+                            const names = (header || []).map(h => CSV_COLUMNS.find(c => c.toLowerCase() === h.toLowerCase()));
+                            if (!names.includes('film') || !names.includes('duration')) {
+                                throw new Error('the first row must name the columns, including film and duration');
+                            }
 
-                            const nextLine = this.films.length > 0
-                                ? Math.max(...this.films.map(f => f.line)) + 1
-                                : 1;
+                            const numeric = ['year', 'duration', ...DETAIL_COLUMNS.filter(c => NUMERIC_KINDS.includes(c.kind)).map(c => c.key)];
+                            const imported = [];
+                            for (const row of rows) {
+                                const film = {};
+                                names.forEach((name, i) => {
+                                    if (name && row[i]) film[name] = numeric.includes(name) ? parseFloat(row[i]) : row[i];
+                                });
+                                if (!film.film || !film.duration) continue;
+                                imported.push({
+                                    line: this.nextLine() + imported.length,
+                                    ...film,
+                                    type: (film.type || 'movie').toLowerCase(),
+                                    dateAdded: film.dateAdded || this.getTodayDate(),
+                                    tags: (film.tags || '').split(',').map(t => t.trim()).filter(Boolean)
+                                });
+                            }
+                            if (!imported.length) throw new Error('no rows had both a film and a duration');
 
-                            let imported = 0;
-                            dataLines.forEach((line, index) => {
-                                const parts = line.match(/(".*?"|[^,]+)(?=\s*,|\s*$)/g);
-                                if (!parts || parts.length < 6) return;
-
-                                const type = parts[0] ? parts[0].replace(/"/g, '').trim() : 'movie';
-                                const film = parts[1].replace(/"/g, '').trim();
-                                const link = parts[2] ? parts[2].replace(/"/g, '').trim() : '';
-                                const year = parts[3] ? parseInt(parts[3].replace(/"/g, '').trim()) : null;
-                                const director = parts[4] ? parts[4].replace(/"/g, '').trim() : '';
-                                const duration = parseInt(parts[5].replace(/"/g, '').trim());
-                                const platformLink = parts[6] ? parts[6].replace(/"/g, '').trim() : '';
-                                // HERE!!
-                                const platformLink_0m3u8 = parts[7] ? parts[7].replace(/"/g, '').trim() : '';
-                                const platformLink_0480p = parts[8] ? parts[8].replace(/"/g, '').trim() : '';
-                                const platformLink_0720p = parts[9] ? parts[9].replace(/"/g, '').trim() : '';
-                                const platformLink_1080p = parts[10] ? parts[10].replace(/"/g, '').trim() : '';
-                                const platformLink_GoogleDrive = parts[11] ? parts[11].replace(/"/g, '').trim() : '';
-                                const platformLink_iTunes = parts[12] ? parts[12].replace(/"/g, '').trim() : '';
-                                const platformLink_AmazonPrime = parts[13] ? parts[13].replace(/"/g, '').trim() : '';
-                                const podcastLink = parts[14] ? parts[14].replace(/"/g, '').trim() : '';
-                                const dateAdded = parts[15] ? parts[15].replace(/"/g, '').trim() : this.getTodayDate();
-                                const tagsStr = parts[16] ? parts[16].replace(/"/g, '').trim() : '';
-
-                                const tags = tagsStr.split(',').map(t => t.trim()).filter(t => t);
-
-                                if (film && duration) {
-                                    this.films.push({
-                                        line: nextLine + imported,
-                                        type,
-                                        film,
-                                        link,
-                                        year,
-                                        director,
-                                        duration,
-                                        platformLink,
-                                        // HERE!!
-                                        platformLink_0m3u8,
-                                        platformLink_0480p,
-                                        platformLink_0720p,
-                                        platformLink_1080p,
-                                        platformLink_GoogleDrive,
-                                        platformLink_iTunes,
-                                        platformLink_AmazonPrime,
-                                        podcastLink,
-                                        dateAdded,
-                                        tags
-                                    });
-                                    imported++;
-                                }
-                            });
-
-                            await this.saveToGitHub();
-                            this.csvMessage = `Successfully imported ${imported} titles from CSV!`;
+                            await this.addImportedFilms(imported);
+                            this.csvMessage = `Successfully imported ${imported.length} titles from CSV!`;
                             this.csvSuccess = true;
                             this.currentView = 'log';
                         } catch (error) {
@@ -4329,10 +3502,9 @@
                     };
                     reader.readAsText(file);
                 },
-                // 🟢 button: start a NEW title, search TMDb, then show the pre-filled form to save
+                // 🟢 button: start a NEW title, search TMDb, then save it straight to the log
                 startAddFromSearch() {
-                    this.openAddModal();          // resets the form for a new title
-                    if (!this.tmdbApiKey) return; // no TMDb key: just show the blank form
+                    this.openFilmModal();         // resets the form for a new title
                     this.showFilmModal = false;
                     this.addAfterSearch = true;
                     this.openSearchModal();
@@ -4348,15 +3520,11 @@
                     this.searchResults = [];
                 },
                 async searchTMDb() {
-                    if (!this.tmdbSearchQuery.trim() || !this.tmdbApiKey) return;
+                    if (!this.tmdbSearchQuery.trim()) return;
 
                     try {
                         const mediaType = this.filmForm.type === 'tv' ? 'tv' : 'movie';
-                        const searchUrl = `/api/tmdb/search/${mediaType}?api_key=${this.tmdbApiKey}&query=${encodeURIComponent(this.tmdbSearchQuery)}`;
-
-                        const response = await fetch(searchUrl);
-                        const data = await response.json();
-
+                        const data = await this.tmdb(`search/${mediaType}?query=${encodeURIComponent(this.tmdbSearchQuery)}`);
                         this.searchResults = data.results ? data.results.slice(0, 10) : [];
                     } catch (error) {
                         console.error('Error searching TMDb:', error);
@@ -4366,10 +3534,7 @@
                 async selectSearchResult(result) {
                     try {
                         const mediaType = this.filmForm.type === 'tv' ? 'tv' : 'movie';
-                        const detailsUrl = `/api/tmdb/${mediaType}/${result.id}?api_key=${this.tmdbApiKey}&append_to_response=credits,external_ids`;
-
-                        const response = await fetch(detailsUrl);
-                        const details = await response.json();
+                        const details = await this.tmdb(`${mediaType}/${result.id}?append_to_response=credits,external_ids`);
 
                         if (this.filmForm.type === 'movie') {
                             this.filmForm.film = details.title || details.name;
@@ -4415,20 +3580,9 @@
             },
             async mounted() {
                 this.loadSettings();
-                await this.loadToken();
-                this.loadTmdbKey();
                 this.loadPosterCache();
-
-                if (this.githubToken) {
-                    await this.loadFromGitHub();
-                    await this.loadAllTagCategories();
-                    await this.loadDirectorsFromGitHub();
-                }
-
-                // ✨ NEW: Load genre mappings if TMDb key exists
-                if (this.tmdbApiKey) {
-                    await this.loadGenreMappings();
-                }
+                await this.checkSession();
+                if (this.signedIn) await this.loadEverything();
 
                 this.timeUpdateInterval = setInterval(() => {
                     this.updateCurrentTime();
@@ -4444,4 +3598,6 @@
         app.component('film-files', FilmFiles);
         app.mount('#app');
     </script>
+</body>
+
 </html>
