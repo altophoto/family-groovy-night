@@ -1721,11 +1721,12 @@
                         </tr>
                         <tr v-if="isExpanded(film)" class="details-row" @click.stop>
                             <td :colspan="visibleColumnList.length">
+                                <img v-if="detailPoster(film)" :src="detailPoster(film)" class="detail-poster"
+                                     :alt="getDisplayTitle(film) + ' poster'" loading="lazy">
                                 <film-files v-if="film.b2Folder"
                                     :folder="film.b2Folder"
                                     :token="githubToken"></film-files>
-                                 <img v-if="detailPoster(film)" :src="detailPoster(film)" class="detail-poster"
-                                     :alt="getDisplayTitle(film) + ' poster'" loading="lazy">
+                                 
                                 <div class="details-panel">
                                     <div v-for="col in detailFormColumns" :key="col.key"
                                         v-show="hasValue(film[col.key])" class="details-item"
