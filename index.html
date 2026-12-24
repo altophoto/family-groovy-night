@@ -1485,6 +1485,20 @@
         .autofill-btn:hover {
             background: #45a049;
         }
+        .detail-poster {
+            float: right;
+            width: 110px;
+            height: auto;
+            margin: 0 0 .75rem 1rem;
+            border-radius: 6px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .6);
+        }
+        @media (min-width: 700px) {
+            .detail-poster { width: 160px; }
+        }
+        /* Start the file list below the poster instead of squeezing beside it */
+        .film-files { clear: both; }
+        .library-select { margin-right: .5rem; max-width: 100%; }
     </style>
 </head>
 
@@ -1627,6 +1641,9 @@
         <!-- FILM LOG VIEW -->
         <div v-if="currentView === 'log' && githubToken">
             <div class="controls">
+                <select v-model="currentLibrary" @change="saveSettings" class="library-select" aria-label="Library">
+                    <option v-for="lib in libraryOptions" :key="lib.key" :value="lib.key">{{ lib.label }}</option>
+                </select>
                 <div class="control-row">
                     <input type="text" v-model="searchQuery" placeholder="Search films..." />
                     <!--button @click="openAddModal">+ Add Film/Show</button>
@@ -1707,6 +1724,8 @@
                                 <film-files v-if="film.b2Folder"
                                     :folder="film.b2Folder"
                                     :token="githubToken"></film-files>
+                                 <img v-if="detailPoster(film)" :src="detailPoster(film)" class="detail-poster"
+                                     :alt="getDisplayTitle(film) + ' poster'" loading="lazy">
                                 <div class="details-panel">
                                     <div v-for="col in detailFormColumns" :key="col.key"
                                         v-show="hasValue(film[col.key])" class="details-item"
@@ -2374,7 +2393,9 @@
         // Fields stored in films.json by the generic code (form fields + TMDb-only fields like tmdbId)
         const DETAIL_COLUMNS = COLUMNS.filter(c => c.edit || c.tmdb);
         const defaultVisibility = () => Object.fromEntries(COLUMNS.map(c => [c.key, !!c.show]));
-
+        const TAG_LIBRARIES = [
+            // { tag: 'family-pick', label: 'Family Picks' },
+        ];
         const app = createApp({
             data() {
                 return {
@@ -2429,6 +2450,7 @@
                     currentView: 'log',
                     films: [],
                     searchQuery: '',
+                    currentLibrary: 'all',
                     selectedTags: [],
                     selectedFormTags: [],
                     sortKey: 'line',
@@ -2550,8 +2572,30 @@
                     const cols = COLUMNS.filter(c => c.edit);
                     return [...cols.filter(c => !c.tmdb), ...cols.filter(c => c.tmdb)];
                 },
+                libraryOptions() {
+                    const opts = [{ key: 'all', label: `All titles (${this.films.length})` }];
+                    const withFiles = this.films.filter(f => this.hasValue(f.b2Folder));
+                    if (withFiles.length) opts.push({ key: 'files', label: `Has B2 files (${withFiles.length})` });
+                    const groups = new Map();
+                    for (const f of withFiles) {
+                        const parent = f.b2Folder.replace(/\/+$/, '').split('/').slice(0, -1).join('/');
+                        if (parent) groups.set(parent, (groups.get(parent) || 0) + 1);
+                    }
+                    for (const [parent, n] of [...groups].sort((a, b) => b[0].localeCompare(a[0]))) {
+                        opts.push({ key: 'folder:' + parent, label: `${parent.split('/').pop()} (${n})` });
+                    }
+                    for (const t of TAG_LIBRARIES) {
+                        const n = this.films.filter(f => this.hasTag(f, t.tag)).length;
+                        opts.push({ key: 'tag:' + t.tag, label: `${t.label} (${n})` });
+                    }
+                    return opts;
+                },
+                activeLibrary() {
+                    // Falls back to "All" if a saved library no longer exists
+                    return this.libraryOptions.some(o => o.key === this.currentLibrary) ? this.currentLibrary : 'all';
+                },
                 filteredFilms() {
-                    let filtered = this.films;
+                    let filtered = this.films.filter(f => this.inLibrary(f));
 
                     if (this.selectedTags.length > 0) {
                         filtered = filtered.filter(f =>
@@ -2723,6 +2767,10 @@
                 hasValue(v) {
                     return v !== undefined && v !== null && v !== '';
                 },
+                detailPoster(film) {
+                    const url = this.posterCache[this.getCacheKey(film)];
+                    return url ? url.replace('/w500/', '/w342/') : null;
+                },
                 formatCell(film, col, long = false) {
                     const v = film[col.field || col.key];
                     if (!this.hasValue(v)) return '-';
@@ -2779,8 +2827,15 @@
                 },
                 toggleExpanded(film) {
                     const i = this.expandedLines.indexOf(film.line);
-                    if (i > -1) this.expandedLines.splice(i, 1);
-                    else this.expandedLines.push(film.line);
+                    if (i > -1) {
+                        this.expandedLines.splice(i, 1);
+                    } else {
+                        this.expandedLines.push(film.line);
+                        // Fetch the poster once; failures are remembered so we don't keep asking
+                        if (this.tmdbApiKey && !(this.getCacheKey(film) in this.posterCache)) {
+                            this.loadPosterForFilm(film);
+                        }
+                    }
                 },
                 async findTmdbDetails(film) {
                     const mediaType = film.type === 'tv' ? 'tv' : 'movie';
@@ -3196,6 +3251,17 @@
                 },
                 hasTag(film, tag) {
                     return film.tags && film.tags.includes(tag);
+                },
+                inLibrary(film) {
+                    const k = this.activeLibrary;
+                    if (k === 'all') return true;
+                    if (k === 'files') return this.hasValue(film.b2Folder);
+                    if (k.startsWith('folder:')) {
+                        return this.hasValue(film.b2Folder) &&
+                            film.b2Folder.replace(/\/+$/, '').startsWith(k.slice(7) + '/');
+                    }
+                    if (k.startsWith('tag:')) return this.hasTag(film, k.slice(4));
+                    return true;
                 },
                 isSpecialTag(tag) {
                     return tag === 'hide-poster' || tag === 'featured-poster';
@@ -4111,7 +4177,8 @@
                         rotationInterval: this.rotationInterval,
                         filterSoldOutPosters: this.filterSoldOutPosters,
                         tagsExpanded: this.tagsExpanded,
-                        visibleColumns: this.visibleColumns
+                        visibleColumns: this.visibleColumns,
+                         currentLibrary: this.currentLibrary
                     }));
                 },
                 loadSettings() {
@@ -4124,6 +4191,7 @@
                         this.rotationInterval = settings.rotationInterval || 30;
                         this.filterSoldOutPosters = settings.filterSoldOutPosters !== undefined ? settings.filterSoldOutPosters : true;
                         this.tagsExpanded = settings.tagsExpanded !== undefined ? settings.tagsExpanded : false;
+                         this.currentLibrary = settings.currentLibrary || 'all';
                         if (settings.visibleColumns) {
                             // Merge: new columns get their defaults, removed columns are dropped
                             const merged = defaultVisibility();
